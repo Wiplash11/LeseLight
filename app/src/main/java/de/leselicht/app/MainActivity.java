@@ -1,6 +1,9 @@
 package de.leselicht.app;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
@@ -50,6 +53,7 @@ public class MainActivity extends Activity {
     private Uri cameraUri;
     private String pendingShare;
     private boolean pageLoaded = false;
+    private NeuralVoice neural;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +71,10 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
 
         web.addJavascriptInterface(new Bridge(), "LeselichtNative");
+        // keep the page working while the screen is off, so reading can go on
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        neural = new NeuralVoice(this, ev -> js("window.__leselichtNv && window.__leselichtNv(" + ev.toString() + ")"));
+        PlaybackService.commands = cmd -> js("window.__leselichtMedia && window.__leselichtMedia(" + JSONObject.quote(cmd) + ")");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -203,6 +211,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (tts != null) { tts.stop(); tts.shutdown(); }
+        if (neural != null) neural.stop();
+        PlaybackService.commands = null;
+        PlaybackService.end(this);
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -276,6 +287,25 @@ public class MainActivity extends Activity {
             }
         }
 
+        // ---- natural offline voices ----
+        @JavascriptInterface public String nvStatus() { return neural.status().toString(); }
+        @JavascriptInterface public void nvDownload() { neural.download(); }
+        @JavascriptInterface public void nvDelete() { neural.deleteModel(); }
+        @JavascriptInterface public void nvPlay(String itemsJson) { neural.play(itemsJson); }
+        @JavascriptInterface public void nvAdd(String itemsJson) { neural.add(itemsJson); }
+        @JavascriptInterface public void nvStop() { neural.stop(); }
+
+        // ---- reading with the screen off: notification, lock screen and headset buttons ----
+        @JavascriptInterface
+        public void mediaState(boolean playing, String title) {
+            if (playing && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    && !getSharedPreferences("app", MODE_PRIVATE).getBoolean("askedNotif", false)) {
+                getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("askedNotif", true).apply();
+                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7));
+            }
+            PlaybackService.update(MainActivity.this, playing, title);
+        }
+
         @JavascriptInterface
         public void stop() {
             if (ttsReady) tts.stop();
@@ -329,7 +359,7 @@ public class MainActivity extends Activity {
                 String text;
                 HttpURLConnection c = null;
                 try {
-                    if (!url.startsWith("https://api.anthropic.com/")) throw new IllegalArgumentException("blocked");
+                    if (!url.startsWith("https://api.anthropic.com/") && !url.startsWith("https://generativelanguage.googleapis.com/")) throw new IllegalArgumentException("blocked");
                     c = (HttpURLConnection) new URL(url).openConnection();
                     c.setRequestMethod("POST");
                     c.setDoOutput(true);
