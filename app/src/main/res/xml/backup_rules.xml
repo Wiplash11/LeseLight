@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the voice pack is far too big for the backup and can be loaded again -->
+<full-backup-content>
+    <exclude domain="file" path="voices/" />
+</full-backup-content>

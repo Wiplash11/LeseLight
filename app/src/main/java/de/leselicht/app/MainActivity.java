@@ -150,7 +150,7 @@ public class MainActivity extends Activity {
         i.addCategory(Intent.CATEGORY_OPENABLE);
         i.setType("*/*");
         i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
-                "application/pdf", "text/plain", "text/markdown", "text/html",
+                "application/pdf", "application/epub+zip", "application/octet-stream", "text/plain", "text/markdown", "text/html",
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 "image/*"});
         if (multiple) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
@@ -285,6 +285,34 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 ttsEvent(id, "error", "synthesis-failed");
             }
+        }
+
+        // ---- the library: every text is its own file, so big books fit and nothing is lost silently ----
+        /** status and navigation bar follow the background chosen in the app */
+        @JavascriptInterface
+        public void bars(String color, boolean light) {
+            runOnUiThread(() -> {
+                try {
+                    int c = android.graphics.Color.parseColor(color);
+                    android.view.Window w = getWindow();
+                    w.setStatusBarColor(c);
+                    w.setNavigationBarColor(c);
+                    web.setBackgroundColor(c);
+                    androidx.core.view.WindowInsetsControllerCompat i = androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+                    i.setAppearanceLightStatusBars(light);
+                    i.setAppearanceLightNavigationBars(light);
+                } catch (Exception ignored) { }
+            });
+        }
+
+        @JavascriptInterface public String docPut(String id, String text) { return DocStore.put(MainActivity.this, id, text); }
+        @JavascriptInterface public String docGet(String id) { return DocStore.get(MainActivity.this, id); }
+        @JavascriptInterface public void docDelete(String id) { DocStore.delete(MainActivity.this, id); }
+
+        // ---- text from photos and scans, on the phone ----
+        @JavascriptInterface
+        public void ocr(String id, String jpegBase64) {
+            Ocr.run(jpegBase64, (json, err) -> js("window.__leselichtOcr && window.__leselichtOcr(" + JSONObject.quote(id) + "," + (json == null ? "null" : json) + "," + JSONObject.quote(err == null ? "" : err) + ")"));
         }
 
         // ---- natural offline voices ----
