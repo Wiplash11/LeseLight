@@ -667,6 +667,9 @@ function pdfLines(items, pageW, pageH, view){
 function ocrLines(ls, W){
   const L = ls.map(l => ({x: l.x, y: l.y + l.h, w: l.w, size: l.h, text: l.text, top: l.y})).filter(l => l.text.trim());
   if(!L.length) return L;
+  // typical misreadings in German print: "ú" for "ü", a gap before the closing mark
+  const german = /[äöüß]/.test(L.map(l => l.text).join(" "));
+  L.forEach(l => { if(german) l.text = l.text.replace(/[úù]/g, "ü").replace(/Ú/g, "Ü"); l.text = l.text.replace(/([\p{L}][,.!?]) ([«“])(?=\s|$)/gu, "$1$2"); });
   const med = L.map(l => l.size).sort((a, b) => a - b)[Math.floor(L.length / 2)];
   // the height of a recognised line depends on its letters (g, h, A): treat similar sizes as equal
   L.forEach(l => { if(l.size > med * 0.72 && l.size < med * 1.38) l.size = med; });
