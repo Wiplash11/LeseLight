@@ -446,10 +446,19 @@ public class NeuralVoice {
                 }
                 // stay with this passage until it has nearly been heard; the rest of the buffer bridges to the next one
                 int lead = Math.min(trackRate / 5, padFrames + trackRate / 20);
+                final long end = written;
+                long lastHead = -1, since = System.currentTimeMillis();
                 while (!s.stopped) {
-                    long h = head(track), played = h - start;
+                    long h = head(track), played = h - start, t = System.currentTimeMillis();
+                    if (h != lastHead) { lastHead = h; since = t; }
+                    else if (h < end && t - since > 180) {
+                        // a player only starts once its buffer is full: a single short word needs silence behind it
+                        int w = track.write(new float[trackRate / 10], 0, trackRate / 10, AudioTrack.WRITE_NON_BLOCKING);
+                        if (w > 0) written += w;
+                        else if (t - since > 5000) throw new Exception("Tonausgabe steht");
+                    }
                     if (!started && played >= 0) { started = true; emit("start", it.id, "dur", a.length / (double) trackRate); }
-                    if (h >= written - lead) break;
+                    if (h >= end - lead) break;
                     if (started) emit("prog", it.id, "f", Math.max(0, Math.min(1.0, played / (double) a.length)));
                     try { Thread.sleep(60); } catch (InterruptedException e) { return; }
                 }
