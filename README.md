@@ -2,15 +2,19 @@
 
 Diese Android-App packt die Web-App `web/leselicht.html` in eine eigene App und fügt Handy-Funktionen hinzu.
 
-## Was die App kann
-- **Natürliche Stimmen ohne Schlüssel (neu in 1.2):** Supertonic 3 läuft direkt auf dem Handy (sherpa-onnx). 10 deutsche Stimmen, ruhiger Vortrag im Fluss, kein Internet nötig, nachdem das Stimmpaket (einmalig etwa 129 MB) beim ersten Vorlesen geladen wurde. Bis dahin und bei Problemen liest die Gerätestimme weiter.
-- **Weiterlesen bei ausgeschaltetem Display:** Benachrichtigung mit Pause/Weiter/Vor/Zurück, Tasten auf dem Sperrbildschirm und am Kopfhörer.
-- Vorlesen mit den Stimmen deines Handys (Android-Sprachausgabe). Am natürlichsten klingen Stimmen mit „Premium“ im Namen.
-- **Natürliche KI-Vorleser (Gemini):** Eine KI-Stimme liest ganze Absätze im Fluss, mit Betonung, Atmung und Pausen. Sprecherin oder Sprecher, 30 Stimmen, 13 Genres (Angenehm, Erzähler, Sachlich, Action, Thriller, Horror, Drama, Romantik, Fantasy, Hektisch, Heiter, Traurig, Kinder) mit jeweils passenden Stimmen. Unten über „Stimmen“ oder durch erneutes Tippen auf Sprecherin/Sprecher öffnet sich die Stimmenliste zum Probehören und Auswählen und Tempo sind wählbar. Mit „✦ Automatisch“ plant die Claude-KI-Regie Stimmung und Rollen pro Satz, wörtliche Rede bekommt eine eigene Stimme. Braucht einen kostenlosen Gemini-API-Schlüssel von aistudio.google.com/apikey (in den Einstellungen eintragen).
-- **Text analysieren:** Ein Tipp auf „✦ Text analysieren“ lässt die KI Genre, Stimmung, Tempo und Figuren erkennen. Danach wählt sie automatisch Sprecherin oder Sprecher, die passende Stimme und das Grundtempo (abschaltbar in den Einstellungen). Läuft mit dem Claude- oder dem Gemini-Schlüssel.
-- Kamera und Dateien (PDF, Word, TXT, Bilder) öffnen, Texte als .txt in Downloads/Leselicht speichern.
-- Texte aus anderen Apps über „Teilen“ an Leselicht schicken.
-- Texterkennung aus Fotos und die KI-Regie laufen über die Claude-API mit deinem eigenen API-Schlüssel (in der App unter Einstellungen eintragen).
+## Was die App kann (1.3)
+Alles in dieser Liste läuft **ohne Schlüssel** und direkt auf dem Gerät.
+
+- **Bücher verstehen:** Beim Öffnen liest `web/kern.js` Proben aus dem ganzen Text, erkennt Art (Roman, Krimi, Sachbuch, Kinderbuch …), Schreibstil, Erzählperspektive und Stimmung, wählt danach Stimme und Tempo und begründet das in einem Satz.
+- **Ganze Bücher:** EPUB, PDF, Word, TXT, HTML. Kapitel zum Springen. Texte liegen als einzelne Dateien im App-Speicher (`DocStore.java`), im Browser in IndexedDB. Die Bibliothek aus 1.2 wird beim ersten Start übernommen.
+- **Saubere PDFs:** Seitenzahlen, Kopf- und Fußzeilen und Fußnoten werden nicht vorgelesen, getrennte Wörter wieder verbunden.
+- **Lebendiges Vorlesen:** Wörtliche Rede bekommt passende Stimmen, wiederkehrende Figuren behalten ihre Stimme (abschaltbar). Abkürzungen, Zahlen, Daten und Beträge werden ausgeschrieben gesprochen. Eigene Aussprachen lassen sich in den Einstellungen eintragen.
+- **Natürliche Stimmen:** Supertonic 3 über sherpa-onnx, 10 Stimmen. Das Stimmpaket (etwa 129 MB) wird beim ersten Vorlesen einmal geladen; bis dahin liest die Gerätestimme.
+- **Fotos und Scans:** Texterkennung mit ML Kit auf dem Gerät (`Ocr.java`), das Modell steckt in der APK.
+- **Weiterlesen bei ausgeschaltetem Display** mit Benachrichtigung und Kopfhörertasten.
+- Texte aus anderen Apps über „Teilen“ empfangen, Texte als .txt speichern.
+
+Freiwillig, mit eigenem Schlüssel: Gemini-Stimmen und KI-Regie über Claude oder Gemini.
 
 ## APK bauen
 
@@ -23,4 +27,4 @@ Diese Android-App packt die Web-App `web/leselicht.html` in eine eigene App und 
 **Mit der Kommandozeile:** `gradle assembleRelease` (Gradle 8.9 oder neuer, JDK 17, Android SDK). Die APK liegt dann unter `app/build/outputs/apk/release/app-release.apk`.
 
 ## Web-Teil aktualisieren
-Nach Änderungen an `web/leselicht.html` einmal `python3 web/build_index.py` ausführen. Das kopiert die Web-App nach `app/src/main/assets/www/`.
+Nach Änderungen an `web/leselicht.html` oder `web/kern.js` einmal `python3 web/build_index.py` ausführen. Das kopiert die Web-App nach `app/src/main/assets/www/` und baut die Browserfassung `web/leselicht-browser.html`.

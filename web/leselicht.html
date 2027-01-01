@@ -206,6 +206,29 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
   .src{font-size:.78rem;padding:10px 4px}
 }
 @media (max-width:360px){.seg .w{display:none}}
+.chk{display:flex;gap:10px;align-items:center;text-transform:none!important;letter-spacing:0!important;font-size:.92rem!important;color:var(--fg)!important}
+.chk input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+#dict{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:10px;font:500 .92rem/1.5 var(--f-ui);resize:vertical}
+.status .chip{margin-left:auto;flex:none}
+.book{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg);font-size:.88rem;color:var(--muted);display:flex;gap:12px;align-items:flex-start}
+.book .vav{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden}
+.book .vav svg{width:100%;height:100%;display:block}
+.book .t{flex:1;min-width:0}
+.book b{display:block;color:var(--fg);font:600 1rem var(--f-read)}
+.book p{margin:2px 0 0}
+.book p b{display:inline;font:600 .88rem var(--f-ui)}
+.book .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chapnav{display:flex;gap:8px;align-items:center;margin-top:14px}
+.chapnav .mid{flex:1;min-width:0;justify-content:center;border-radius:12px}
+.chapnav .mid span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chapnav .iconbtn{border:1px solid var(--line);border-radius:12px;flex:none}
+.chapnav .iconbtn:disabled{opacity:.35}
+.reader h3{font:600 1.15em/1.35 var(--f-read);margin:.2em 0 .9em;text-wrap:balance}
+.chaps{display:flex;flex-direction:column}
+.chaps button{display:flex;gap:12px;justify-content:space-between;align-items:baseline;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:var(--fg);font:500 .95rem var(--f-ui);padding:12px 4px;cursor:pointer}
+.chaps button:first-child{border-top:0}
+.chaps button small{color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.chaps button[aria-current="true"]{color:var(--accent);font-weight:700}
 </style>
 
 <div class="atmo" aria-hidden="true"></div>
@@ -225,15 +248,15 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
     <button class="src" id="btnLib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4h4v16H5zM10 4h4v16h-4z"/><path d="m15 5 3.5-1 3 15-3.5 1z"/></svg>Bibliothek</button>
   </div>
   <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
-  <input type="file" id="fileIn" accept=".pdf,.txt,.md,.docx,.html,.htm,image/*,application/pdf,text/plain" multiple hidden>
+  <input type="file" id="fileIn" accept=".pdf,.epub,.txt,.md,.docx,.html,.htm,image/*,application/pdf,application/epub+zip,text/plain" multiple hidden>
 
-  <div class="status" id="status" hidden><span class="spinner" id="spin"></span><span id="statusText"></span></div>
+  <div class="status" id="status" hidden><span class="spinner" id="spin"></span><span id="statusText"></span><button class="chip" id="btnCancel" type="button" hidden>Abbrechen</button></div>
 
   <section class="panel" id="libPanel" hidden>
     <div style="display:flex;justify-content:space-between;align-items:center"><h2>Bibliothek <small id="libCount" style="color:var(--muted);font-weight:500"></small></h2><button class="chip" id="btnNew">+ Neuer Text</button></div>
     <input class="libsearch" id="libSearch" type="search" placeholder="In der Bibliothek suchen …" aria-label="Bibliothek durchsuchen">
     <ul class="lib" id="libList"></ul>
-    <p class="hint">Deine Texte bleiben nur auf diesem Gerät, in diesem Browser.</p>
+    <p class="hint">Deine Texte bleiben nur auf diesem Gerät.</p>
   </section>
 
   <section class="panel" id="setPanel" hidden>
@@ -249,15 +272,20 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
       <input id="geminiKey" type="password" autocomplete="off" placeholder="AIza…" style="border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:10px;font:500 .95rem var(--f-ui)">
       <p class="hint">Kostenlos unter aistudio.google.com/apikey (Google-Konto genügt, im Gratis-Kontingent ist die Anzahl der Anfragen pro Tag begrenzt). Der Schlüssel bleibt nur auf diesem Gerät gespeichert. Die KI-Vorleser lesen ganze Absätze im Fluss, mit Betonung, Atmung und Pausen wie ein echter Mensch.</p>
       <button class="chip" id="btnPreview" type="button">▶ Vorleser probehören</button></div>
-    <div class="row"><label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:.92rem;color:var(--fg)"><input type="checkbox" id="autoCast" style="width:20px;height:20px;accent-color:var(--accent)"> Sprecher automatisch passend zum Text wählen</label>
-      <p class="hint">Die KI analysiert jeden neuen Text (Genre, Stimmung, Tempo, Figuren) und wählt dazu Sprecherin oder Sprecher, die passende Stimme und das Tempo. Tippst du selbst auf eine Stimme, gilt deine Wahl. Die Analyse läuft mit deinem Claude- oder deinem Gemini-Schlüssel.</p></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="autoCast"> Stimme automatisch passend zum Buch wählen</label>
+      <p class="hint">Die App liest Stellen aus dem ganzen Buch und erkennt Art, Schreibstil und Stimmung. Danach wählt sie Vorleserin oder Vorleser und das Tempo, ohne Schlüssel und ohne Internet. Deine Lieblingsstimmen (♥) werden bevorzugt. Tippst du selbst auf eine Stimme, gilt sie für dieses Buch.</p></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="figures"> Figuren mit eigenen Stimmen lesen</label>
+      <p class="hint">In Romanen und Geschichten bekommt wörtliche Rede eine passende Frauen- oder Männerstimme, wenn klar ist, wer spricht. Ausgeschaltet liest eine Stimme alles.</p></div>
+    <div class="row"><label for="dict">Aussprache</label>
+      <textarea id="dict" rows="3" placeholder="Hermine = Hermiene&#10;Joe = Dscho"></textarea>
+      <p class="hint">Klingt ein Name falsch? Schreibe ihn hier so auf, wie er gesprochen wird, eine Zeile pro Wort.</p></div>
     <div class="row" id="nativeRow" hidden>
       <button class="chip" id="btnTtsSettings" type="button">Handy-Stimmen verwalten und herunterladen</button>
-      <label for="apiKey" style="margin-top:8px">Claude-API-Schlüssel (für Foto-Texterkennung und KI-Regie)</label>
+      <label for="apiKey" style="margin-top:8px">Claude-API-Schlüssel (nicht nötig, nur für die zusätzliche KI-Regie)</label>
       <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…" style="border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:10px;font:500 .95rem var(--f-ui)">
       <p class="hint">Den Schlüssel bekommst du unter console.anthropic.com. Er bleibt nur auf diesem Handy gespeichert. Die Nutzung wird über dein Anthropic-Konto abgerechnet.</p></div>
     <div class="row"><label for="lang">Sprache des Textes</label>
-      <select id="lang"><option value="de-DE">Deutsch</option><option value="en-US">Englisch</option><option value="fr-FR">Französisch</option><option value="es-ES">Spanisch</option><option value="it-IT">Italienisch</option></select></div>
+      <select id="lang"><option value="auto">Automatisch erkennen</option><option value="de-DE">Deutsch</option><option value="en-US">Englisch</option><option value="fr-FR">Französisch</option><option value="es-ES">Spanisch</option><option value="it-IT">Italienisch</option></select></div>
     <div class="row"><label for="voice">Stimme</label><select id="voice"></select>
       <p class="hint" id="voiceHint">♀ weiblich, ♂ männlich. Stimmen mit „Natural“, „Neural“, „Premium“ oder „Enhanced“ klingen am natürlichsten. Weitere Stimmen kannst du in den Sprach-Einstellungen deines Handys laden.</p></div>
     <div class="row"><label for="rateIn">Tempo <span id="rateLbl"></span></label><input type="range" id="rateIn" min="0.7" max="1.5" step="0.05"></div>
@@ -272,12 +300,13 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
       <input id="docTitle" aria-label="Titel" placeholder="Ohne Titel">
       <div class="tools">
         <button class="chip" id="btnEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Bearbeiten</span></button>
+        <button class="chip" id="btnPage" type="button" hidden>+ Seite fotografieren</button>
         <button class="chip" id="btnDl" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Speichern</button>
       </div>
     </div>
     <div class="meta" id="meta"></div>
     <div class="moods" role="group" aria-label="Vortragsstil" id="moods">
-      <button class="mood ai" data-style="auto">✦ Automatisch (KI)</button>
+      <button class="mood ai" data-style="auto">✦ Automatisch</button>
       <button class="mood" data-style="calm">☁️ Angenehm</button>
       <button class="mood" data-style="narr">📖 Erzähler</button>
       <button class="mood" data-style="fact">📰 Sachlich</button>
@@ -293,7 +322,9 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
       <button class="mood" data-style="kids">🧸 Kinder</button>
     </div>
     <div class="direction" id="direction" hidden></div>
+    <nav class="chapnav" id="navTop" aria-label="Kapitel" hidden></nav>
     <div class="reader" id="reader" style="margin-top:14px"></div>
+    <nav class="chapnav" id="navBot" aria-label="Kapitel" hidden></nav>
     <textarea id="editor" hidden placeholder="Text hier einfügen oder schreiben …"></textarea>
   </article>
 </div>
@@ -317,9 +348,12 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
 </div>
 
 <div class="sheetbg" id="sheetBg" hidden></div>
+<section class="sheet" id="chapSheet" hidden aria-label="Kapitel">
+  <div class="in"><h2>Inhalt <button class="chip" id="chapClose" type="button">Fertig</button></h2><div class="chaps" id="chapList"></div></div>
+</section>
 <section class="sheet" id="voiceSheet" hidden aria-label="Vorleser wählen">
   <div class="in">
-    <h2>KI-Stimmen <button class="chip" id="sheetClose" type="button">Fertig</button></h2>
+    <h2>Stimmen <button class="chip" id="sheetClose" type="button">Fertig</button></h2>
     <div class="vsearch"><input id="vSearch" type="search" placeholder="Stimme suchen, z. B. warm, Horror …" aria-label="Stimme suchen"><div class="seg" role="group" aria-label="Sprecherin oder Sprecher"><button id="sgF" type="button">♀</button><button id="sgM" type="button">♂</button></div></div>
     <div class="vcols" id="vCols" role="group" aria-label="Sammlungen"></div>
     <div class="vlist" id="vList"></div>
@@ -330,14 +364,31 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="lib/fflate.min.js"></script>
+<script src="kern.js"></script>
 <script>
 (function(){
 "use strict";
+const K = window.LeseKern;
 const $ = id => document.getElementById(id);
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem("leselicht."+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
-  set(k, v){ try{ localStorage.setItem("leselicht."+k, JSON.stringify(v)); }catch(e){} }
+  set(k, v){ try{ localStorage.setItem("leselicht."+k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
+
+// The texts themselves live outside localStorage (which holds only about 5 MB): as files on the phone, in IndexedDB in a browser.
+const Store = (() => {
+  const A = window.LeselichtNative;
+  if(A && A.docPut) return {
+    async put(id, t){ const e = A.docPut(id, t); if(e) throw new Error(e); },
+    async get(id){ const t = A.docGet(id); return t == null ? null : t; },
+    async del(id){ A.docDelete(id); }
+  };
+  let db = null;
+  const open = () => db || (db = new Promise((res, rej) => { const q = indexedDB.open("leselicht", 1); q.onupgradeneeded = () => q.result.createObjectStore("texte"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }));
+  const run = async (mode, f) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction("texte", mode), q = f(t.objectStore("texte")); t.oncomplete = () => res(q.result); t.onabort = t.onerror = () => rej(t.error || new Error("Speicher voll")); }); };
+  return { put: (id, t) => run("readwrite", o => o.put(t, id)), get: async id => { const v = await run("readonly", o => o.get(id)); return v === undefined ? null : v; }, del: id => run("readwrite", o => o.delete(id)) };
+})();
 
 const SAMPLE = {
   id: "beispiel",
@@ -347,7 +398,7 @@ const SAMPLE = {
 };
 
 // ---------- state ----------
-let settings = Object.assign({engine:"device", lang:"de-DE", gender:"f", voiceF:"", voiceM:"", claudeF:"airy", claudeM:"rounded", geminiF:"Sulafat", geminiM:"Algieba", nvF:"Lena", nvM:"Paul", autoCast:true, rate:1, size:1.18, ambient:"off", ambVol:0.35, style:"auto", engineSet:false}, LS.get("settings", {}));
+let settings = Object.assign({engine:"device", lang:"auto", figures:true, dict:"", gender:"f", voiceF:"", voiceM:"", claudeF:"airy", claudeM:"rounded", geminiF:"Sulafat", geminiM:"Algieba", nvF:"Lena", nvM:"Paul", autoCast:true, rate:1, size:1.18, ambient:"off", ambVol:0.35, style:"auto", engineSet:false}, LS.get("settings", {}));
 let docs = LS.get("docs", null);
 if(!Array.isArray(docs) || !docs.length) docs = [SAMPLE];
 let cur = docs.find(d => d.id === LS.get("current", "")) || docs[0];
@@ -358,7 +409,20 @@ let tts = null, sample = null, downloads = null, sampleImages = null;
 let wakeLock = null;
 
 const saveSettings = () => LS.set("settings", settings);
-const saveDocs = () => { LS.set("docs", docs); LS.set("current", cur.id); };
+// the list in localStorage keeps title, place and analysis; a text stays inline only while it could not be stored elsewhere
+function docMeta(d){ const o = {}; for(const k in d) if(k !== "text" && k !== "_loaded") o[k] = d[k]; if(d.inline) o.text = d.text; return o; }
+function flushDocs(){ clearTimeout(saveDocs.t); saveDocs.t = 0; if(!ready) return; const ok = LS.set("docs", docs.map(docMeta)) && LS.set("current", cur.id); if(!ok && !flushDocs.warned){ flushDocs.warned = true; showStatus("Der Speicher der App ist voll. Lösche bitte ein paar Texte aus der Bibliothek, sonst gehen Lesezeichen verloren.", true); } }
+const saveDocs = now => { if(now) flushDocs(); else if(!saveDocs.t) saveDocs.t = setTimeout(flushDocs, 1200); };
+function describe(d){ const t = d.text || ""; d.len = t.length; d.kb = new Blob([t]).size / 1024; d.prev = t.trim().slice(0, 320); }
+async function putText(d){
+  describe(d);
+  try{ await Store.put(d.id, d.text || ""); if((await Store.get(d.id)) !== (d.text || "")) throw new Error("unvollständig gespeichert"); delete d.inline; return true; }
+  catch(e){ d.inline = true; flushDocs.warned = true; const ok = ready ? LS.set("docs", docs.map(docMeta)) : true; if(!ok) showStatus("„" + (d.title || "Text") + "“ konnte nicht dauerhaft gespeichert werden (" + (e && e.message || e) + "). Du kannst ihn jetzt hören, nach einem Neustart ist er weg. Schaffe Platz auf dem Handy und lade ihn noch einmal.", true); return ok; }
+}
+async function loadText(d){ if(typeof d.text === "string") return true; let t = null; try{ t = await Store.get(d.id); }catch(e){} if(t == null){ d.text = ""; d.lost = true; return false; } d.text = t; return true; }
+// only the open book stays in memory
+function trimMemory(){ docs.forEach(d => { if(d !== cur && !d.inline && !d.lost) delete d.text; }); }
+let ready = false;
 
 // ---------- reading styles / direction ----------
 // rate and pitch are multipliers on top of the listener's own tempo; pitch stays subtle so voices keep sounding human
@@ -396,45 +460,49 @@ const STYLE_VOICES = {
   sad:    {f:["Achernar","Vindemiatrix","Gacrux"],  m:["Umbriel","Schedar","Enceladus"]},
   kids:   {f:["Leda","Aoede","Laomedeia"],          m:["Puck","Achird","Zubenelgenubi"]}
 };
+const LANGS = {de:"de-DE", en:"en-US", fr:"fr-FR", es:"es-ES", it:"it-IT"};
+function LANG(){ return settings.lang !== "auto" ? settings.lang : LANGS[cur.lang || "de"] || "de-DE"; }
+const STYLE = () => cur.style || "auto";          // reading style, remembered per book
+const G = () => cur.g || settings.gender;        // narrator, remembered per book
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function hashText(t){ let h = 5381; for(let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); }
-const KEYS = {
-  action: /\b(schuss|schüsse|explosion|explodierte|rannte|sprang|kampf|kämpfte|angriff|feuer|waffe|pistole|verfolg\w*|flucht|floh|raste|krach|blitzschnell|plötzlich|schrie|attack|gun|fight|run|explod\w*)\b/gi,
-  drama:  /\b(tod|tot|starb|sterben|tränen|weinte|verloren|verlust|schmerz|herz|liebe|verzweif\w*|schicksal|grab|abschied|verrat|death|tears|love|grief)\b/gi,
-  tense:  /\b(dunkel|schatten|leise|flüster\w*|angst|zitter\w*|knarr\w*|tür|nacht|unheimlich|mörder|mord|kommissar|blut|geheim\w*|lauerte|stille|dark|fear|murder|whisper)\b/gi,
-  happy:  /\b(lachte|lachen|freude|fröhlich|sonne|glücklich|feier\w*|spaß|witz|tanzte|kinder|geburtstag|happy|laugh|fun)\b/gi,
-  horror: /\b(grauen|grauenhaft|gruselig|geist\w*|dämon\w*|untot\w*|zombie\w*|vampir\w*|leiche\w*|friedhof|gruft|kreischte|schrei\w*|entsetz\w*|monster|kreatur|bestie|horror|ghost|demon|corpse|creature)\b/gi,
-  romance:/\b(küss\w*|kuss|zärtlich\w*|verliebt\w*|sehnsucht|umarm\w*|liebste\w*|geliebte\w*|romant\w*|kiss|lover|darling)\b/gi,
-  epic:   /\b(drache\w*|zauber\w*|magie|magisch\w*|könig\w*|reich|schwert|elf\w*|zwerg\w*|ritter|burg|prophezeiung|legende|dragon|wizard|sword|kingdom|magic)\b/gi,
-  kids:   /\b(häschen|bärchen|teddy|kuscheltier|zwerg|fee|prinzessin|mama|papa|kindergarten|es war einmal|bunny|fairy)\b/gi,
-  calm:   /\b(ruhe|ruhig|atem|atme\w*|meer|see|wellen|wald|wind|sanft|entspann\w*|gelassen|still|achtsam\w*|calm|breathe|gentle)\b/gi
-};
-function detectStyle(text){
-  const t = text.slice(0, 20000); let best = "narr", bestN = 2;
-  for(const k in KEYS){ const n = (t.match(KEYS[k]) || []).length * (k === "calm" ? 0.8 : 1); if(n > bestN){ best = k; bestN = n; } }
-  return best;
+// ---- the book as a whole: recognised on the device, without a key (kern.js) ----
+let an = null;   // {hash, book, moods, roles, who, people}
+let hashOf = {t: null, h: ""};
+const curHash = () => { const t = cur.text || ""; if(hashOf.t !== t) hashOf = {t, h: hashText(t)}; return hashOf.h; };
+function understand(){   // finishes the analysis of the open text; quick, and only once per text
+  const h = curHash();
+  if(an && an.hash === h && an.n === segs.length) return an;
+  if(!segs.length){ an = null; return null; }
+  let b = cur.book;
+  if(!b || b.hash !== h || b.v !== 1){ b = K.analyse(cur.text, {title: cur.title === "Neuer Text" || cur.id === "beispiel" ? "" : cur.title, subjects: cur.subjects, desc: cur.desc}); delete b.dbg; b.hash = h; cur.book = b; saveDocs(); }
+  if(settings.autoCast && b.gender && !cur.castDone && !cur.pick && !validDir()){ cur.g = b.gender; }
+  const c = b.fiction && b.kind !== "theater" ? K.castRoles(segs) : {roles: null, who: null, people: []};
+  an = Object.assign({hash: h, n: segs.length, book: b, moods: K.passageMoods(segs, b)}, c); castKey = "";
+  return an;
 }
+const bookNow = () => an && an.hash === curHash() ? an.book : cur.book && cur.book.hash === curHash() ? cur.book : null;
+function detectStyle(){ const b = bookNow(); return b ? b.style : "narr"; }
 function heuristic(style, text){
   const b = STYLES[style] || STYLES.narr;
-  let rate = b.rate, pitch = b.pitch, pause = b.pause, role = "n";
+  let rate = b.rate, pitch = b.pitch, pause = b.pause;
   if(/!["“”»«]?\s*$/.test(text)){ rate *= 1.05; pitch *= 1.03; }
   if(/\?["“”»«]?\s*$/.test(text)) pitch *= 1.03;
   if(/(…|\.\.\.)["“”»«]?\s*$/.test(text)){ pause += 350; rate *= 0.95; }
-  if(/^\s*[„"»«‚“]/.test(text)) role = "d";
   if(style === "action" && text.split(/\s+/).length < 7) rate *= 1.04;
-  return {mood: style, rate, pitch, pause, role};
+  return {mood: style, rate, pitch, pause, role: "n"};
 }
-function activeStyle(){ return settings.style === "auto" ? (validDir() ? cur.dir.style : detectStyle(cur.text || "")) : settings.style; }
-function validDir(){ return cur.dir && cur.dir.hash === hashText(cur.text || "") ? cur.dir : null; }
+function activeStyle(){ return STYLE() === "auto" ? (validDir() ? cur.dir.style : detectStyle(cur.text || "")) : STYLE(); }
+function validDir(){ return cur.dir && cur.dir.hash === curHash() ? cur.dir : null; }
 function getDir(i){
   const seg = segs[i]; if(!seg) return {mood:"narr", rate:1, pitch:1, pause:250, role:"n"};
-  const style = activeStyle();
-  const h = heuristic(style, seg.text);
-  const d = settings.style === "auto" && validDir();
-  const ai = d && d.lines[i];
+  const auto = STYLE() === "auto", d = auto && validDir(), ai = d && d.lines[i];
+  const own = an && an.roles && an.n === segs.length && settings.figures !== false ? an.roles[i] : "n";
+  const style = auto ? (d ? d.style : an && an.n === segs.length ? an.moods[i] : detectStyle()) : STYLE();
+  const h = heuristic(style, seg.text); h.role = own;
   if(ai){
     const m = STYLES[ai[1]] ? ai[1] : h.mood;
-    return {mood: m, rate: clamp(+ai[2] || h.rate, 0.8, 1.25), pitch: clamp(+ai[3] || h.pitch, 0.9, 1.1), pause: clamp(+ai[4] || 0, 0, 1500), role: /^[fmd]$/.test(ai[5]) ? ai[5] : "n"};
+    return {mood: m, rate: clamp(+ai[2] || h.rate, 0.8, 1.25), pitch: clamp(+ai[3] || h.pitch, 0.9, 1.1), pause: clamp(+ai[4] || 0, 0, 1500), role: settings.figures === false ? "n" : own !== "n" && own !== "d" ? own : /^[fmd]$/.test(ai[5]) ? ai[5] : "n"};
   }
   return h;
 }
@@ -475,22 +543,22 @@ function directorJson(prompt, signal){
   if(sample && (!window.LeselichtNative || claudeKeySet())) return sample.json(prompt, {signal, modelTier: "default", effort: "low"});
   return geminiJson(prompt, signal);
 }
-const CAST_LIST = () => ["f","m"].map(g => (g === "f" ? "Frauenstimmen: " : "Männerstimmen: ") + GEMINI_VOICES[g].map(v => v[0] + " (" + v[1] + ")").join(", ")).join("\n");
+const CAST_LIST = () => ["f","m"].map(g => (g === "f" ? "Frauenstimmen: " : "Männerstimmen: ") + VT()[g].map(v => v[0] + " (" + v[1] + ")").join(", ")).join("\n");
 // applies the analysed narrator once per text; a voice the listener picks by hand wins afterwards
 function applyCast(force){
   const d = validDir(), c = d && d.cast;
   if(!c || !settings.autoCast || (d.castDone && !force)) return false;
   d.castDone = true; saveDocs();
-  if(c.gender === "f" || c.gender === "m") settings.gender = c.gender;
+  if(c.gender === "f" || c.gender === "m") cur.g = c.gender;
   saveSettings(); fillVoiceSelect();
   return true;
 }
-function castTempo(){ const d = validDir(); return settings.autoCast && d && d.cast && +d.cast.tempo ? clamp(+d.cast.tempo, 0.85, 1.15) : 1; }
+function castTempo(){ const d = validDir(), b = bookNow(); if(!(d && d.cast)) return settings.autoCast && b && STYLE() === "auto" ? b.tempo : 1; return settings.autoCast && d && d.cast && +d.cast.tempo ? clamp(+d.cast.tempo, 0.85, 1.15) : 1; }
 
 let analysing = null;
 async function analyse(manual){
-  if(analysing || !canDirect() || !segs.length || settings.style !== "auto") return;
-  const hash = hashText(cur.text || "");
+  if(analysing || !canDirect() || !segs.length || STYLE() !== "auto") return;
+  const hash = curHash();
   if(!cur.dir || cur.dir.hash !== hash) cur.dir = {hash, style: detectStyle(cur.text || ""), genre: "", note: "", lines: {}, done: 0};
   const d = cur.dir, doc = cur;
   const CH = 100, total = Math.min(segs.length, 600);
@@ -541,7 +609,7 @@ ${list}`;
 }
 async function analyseNow(again){
   if(analysing) return;
-  if(settings.style !== "auto"){ settings.style = "auto"; saveSettings(); }
+  if(STYLE() !== "auto"){ delete cur.style; saveDocs(); }
   if(again || (validDir() && !validDir().cast)) cur.dir = null;
   else if(validDir()) applyCast(true);
   await analyse(true);
@@ -553,81 +621,117 @@ function applyDirection(){
   // device voices pick up new directions sentence by sentence; Claude voices need the queue rebuilt
   if(playing && settings.engine === "claude" && tts) play(idx);
 }
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : "", lowFirst = t => t ? t[0].toLowerCase() + t.slice(1) : "";
+const WHY = {calm:"Ruhig und weich, passend zu diesem Text", narr:"Natürlich und lebendig, gut für lange Strecken", fact:"Klar und gut verständlich, passend zu Sachtexten", action:"Mit etwas mehr Schwung, passend zur Handlung", tense:"Tief und gefasst, das trägt die Spannung", horror:"Tief und leise, passend zur unheimlichen Stimmung", drama:"Warm und ernst, passend zu den Gefühlen im Buch", romance:"Sanft und nah, passend zur Liebesgeschichte", epic:"Voll und tragend, wie am Lagerfeuer erzählt", rush:"Flott und wach", happy:"Hell und freundlich, passend zum heiteren Ton", sad:"Leise und behutsam", kids:"Hell und lebendig, gut für Kinder"};
+function whyVoice(b, d, voice){
+  if(cur.pick && cur.pick[G()]) return "Diese Stimme hast du für dieses Buch gewählt.";
+  if(!settings.autoCast) return "Diese Stimme hast du fest eingestellt.";
+  if(d && d.cast && d.cast.voice === voice && d.cast.why) return d.cast.why;
+  const tempo = castTempo(); let t = WHY[activeStyle()] || WHY.narr;
+  if(b && b.gender === G() && b.gWhy && !cur.castDone) t += ", und " + b.gWhy;
+  return t + "." + (tempo < 0.98 ? " Etwas ruhigeres Tempo." : tempo > 1.01 ? " Etwas zügigeres Tempo." : "");
+}
 function showDirection(){
   const box = $("direction");
-  document.querySelectorAll(".mood").forEach(b => b.setAttribute("aria-pressed", b.dataset.style === settings.style));
+  document.querySelectorAll(".mood").forEach(b => b.setAttribute("aria-pressed", b.dataset.style === STYLE()));
   if(!segs.length){ box.hidden = true; return; }
-  const d = validDir();
+  const d = validDir(); box.textContent = ""; box.className = "direction";
   box.hidden = false;
-  if(settings.style === "auto"){
-    if(d && d.genre) box.innerHTML = "<span>✦</span><span></span>", box.lastChild.textContent = "", box.lastChild.append(Object.assign(document.createElement("b"), {textContent: d.genre}), " · " + (d.note || STYLES[d.style].label) + (d.done < Math.min(segs.length, 600) ? ` (${d.done} von ${segs.length} Sätzen geplant)` : ""));
-    else box.textContent = canDirect() ? "Automatisch: Beim Abspielen liest die KI den Text und passt Tempo, Betonung, Pausen und Stimmen für wörtliche Rede an. Bis dahin klingt es nach „" + STYLES[detectStyle(cur.text||"")].label + "“." : "Automatisch: Die App erkennt die Stimmung am Text („" + STYLES[detectStyle(cur.text||"")].label + "“). Für die genaue KI-Analyse trage in den Einstellungen einen Claude- oder Gemini-Schlüssel ein.";
-    if(d && d.cast){
-      const c = d.cast, el = document.createElement("span"); el.className = "cast";
-      el.textContent = (c.gender === "f" ? "Passende Sprecherin: " : "Passender Sprecher: ") + geminiLabel(c.voice) + (c.tempo < 0.97 ? " · etwas ruhiger" : c.tempo > 1.03 ? " · etwas zügiger" : "") + (c.why ? " · " + c.why : "");
-      (box.lastChild && box.lastChild.nodeType === 1 && box.children.length > 1 ? box.lastChild : box).append(el);
-    }
-  } else box.textContent = "Vortrag: " + STYLES[settings.style].label + ". Satzzeichen, Fragen und wörtliche Rede werden trotzdem natürlich betont.";
-  if(canDirect() && !analysing){
-    const b = document.createElement("button"); b.className = "chip an"; b.type = "button";
-    b.textContent = d && d.cast ? "✦ Neu analysieren" : "✦ Text analysieren";
-    b.onclick = () => analyseNow(!!(d && d.cast));
-    box.append(b);
-  }
+  if(STYLE() === "auto"){
+    const b = bookNow();
+    if(!b && !(d && d.genre)){ box.textContent = "Ich schaue mir das Buch an …"; return; }
+    // the book card: what it is, how it is written, who reads it and why
+    box.className = "book";
+    const voice = aiVoices() ? narratorVoice() : "", av = document.createElement("div"), t = document.createElement("div"); av.className = "vav"; t.className = "t";
+    if(voice){ av.innerHTML = voiceAvatar(voice, G()); box.append(av); }
+    const B = x => Object.assign(document.createElement("b"), {textContent: x}), P = (...x) => { const p = document.createElement("p"); p.append(...x); t.append(p); };
+    t.append(B(d && d.genre ? d.genre : (b.sure < 0.42 ? "Vermutlich " + b.label : b.label)));
+    if(d && d.genre) P(d.note || STYLES[d.style].label); else P(cap(b.styleText) + (b.styleText ? " · " : "") + "Stimmung: " + b.moodText);
+    if(voice) P("Es liest ", B(voice), ", " + lowFirst((VT()[G()].find(v => v[0] === voice) || ["", ""])[1]) + ". " + whyVoice(b, d, voice));
+    else P("Vortrag: " + STYLES[activeStyle()].label);
+    const talk = an && an.people ? an.people.filter(p => p.g !== "d" && p.n > 2 && !/^(Herr|Frau|Mann|Junge|Mädchen|Alte|Kleine|Fremde|andere|Stimme)$/i.test(p.name)).slice(0, 4) : [];
+    if(talk.length > 1 && settings.figures !== false && aiVoices()) P("Mit eigenen Stimmen: " + talk.map(p => p.name).join(", "));
+    const acts = document.createElement("div"); acts.className = "acts"; t.append(acts); box.append(t);
+    if(aiVoices()){ const c = Object.assign(document.createElement("button"), {className: "chip", type: "button", textContent: "Andere Stimme"}); c.onclick = openVoiceSheet; acts.append(c); }
+    if((cur.pick || cur.castDone) && settings.autoCast){ const c = Object.assign(document.createElement("button"), {className: "chip", type: "button", textContent: "✦ Wieder automatisch"}); c.onclick = () => { delete cur.pick; delete cur.castDone; delete cur.g; if(b && b.gender) cur.g = b.gender; castKey = ""; saveDocs(); fillVoiceSelect(); showDirection(); if(playing) play(idx); }; acts.append(c); }
+    if(canDirect() && !analysing){ const c = Object.assign(document.createElement("button"), {className: "chip", type: "button", textContent: d && d.cast ? "✦ KI-Regie neu" : "✦ Zusätzliche KI-Regie"}); c.onclick = () => analyseNow(!!(d && d.cast)); acts.append(c); }
+  } else box.textContent = "Vortrag: " + STYLES[STYLE()].label + ". Satzzeichen, Fragen und wörtliche Rede werden trotzdem natürlich betont.";
 }
 
 // ---------- text segmentation ----------
-function segment(text){
-  const lang = settings.lang.slice(0,2);
-  const ps = text.replace(/\r/g,"").split(/\n\s*\n+/).map(p => p.replace(/-\n(?=\p{Ll})/gu,"").replace(/\s*\n\s*/g," ").trim()).filter(Boolean);
-  const out = [];
-  const seg = (typeof Intl !== "undefined" && Intl.Segmenter) ? new Intl.Segmenter(lang, {granularity:"sentence"}) : null;
-  ps.forEach((p, pi) => {
-    let parts = seg ? Array.from(seg.segment(p), s => s.segment) : p.split(/(?<=[.!?…])\s+/);
-    // re-join false splits after common German abbreviations
-    const merged = [];
-    parts.forEach(s => {
-      const prev = merged[merged.length-1];
-      if(prev && /(\b(z\.B|d\.h|u\.a|bzw|ca|Dr|Nr|S|vgl|usw|etc|Hr|Fr|Prof|St|Str|Mio|Mrd|evtl|ggf|inkl|zzgl)\.|\b\d+\.)\s*$/i.test(prev) && /^\s*\p{Ll}/u.test(s)) merged[merged.length-1] = prev + s;
-      else merged.push(s);
-    });
-    merged.forEach(s => {
-      s = s.trim(); if(!s) return;
-      // split very long sentences at commas so the voices stay steady
-      while(s.length > 260){
-        let cut = s.lastIndexOf(", ", 240); if(cut < 80) cut = s.lastIndexOf(" ", 240); if(cut < 40) cut = 240;
-        out.push({p:pi, text:s.slice(0, cut+1).trim()}); s = s.slice(cut+1).trim();
-      }
-      if(s) out.push({p:pi, text:s});
-    });
-  });
-  return {ps, out};
-}
-
+let views = [], vNow = -1, chapters = [];
+const viewOf = i => { let k = views.findIndex(v => i >= v.from && i < v.to); return k < 0 ? 0 : k; };
+// sentences, chapters and the visible part; big books are shown chapter by chapter
 function render(){
-  const r = segment(cur.text || "");
-  paras = r.ps; segs = r.out; buildCum();
+  if(!cur.lang && cur.text) cur.lang = K.detectLang(cur.text);
+  if(!cur.chapters && cur.text) cur.chapters = K.findChapters(cur.text);
+  const r = K.segment(cur.text || "", LANG().slice(0,2), cur.chapters);
+  paras = r.ps; segs = r.out; views = r.views; chapters = r.chapters; buildCum(); vNow = -1;
+  if(an && an.n !== segs.length) an = null;
+  if(cur.sv !== 2 && cur.text){ idx = cur.pos = cur.pos ? carryPlace(cur.text, cur.pos) : 0; cur.sv = 2; }
+  cur.n = segs.length;
   if(idx >= segs.length) idx = 0;
-  const reader = $("reader");
-  reader.textContent = "";
-  if(!segs.length){
-    const e = document.createElement("p"); e.className = "empty";
-    e.textContent = "Noch kein Text. Fotografiere eine Seite, lade eine Datei hoch oder füge Text ein.";
-    reader.append(e);
-  }else{
-    let pEl = null, lastP = -1;
-    segs.forEach((s, i) => {
-      if(s.p !== lastP){ pEl = document.createElement("p"); reader.append(pEl); lastP = s.p; }
-      const sp = document.createElement("span"); sp.className = "s"; sp.dataset.i = i; sp.textContent = s.text; sp.dataset.m = getDir(i).mood;
-      pEl.append(sp, document.createTextNode(" "));
-    });
-  }
+  drawView();
   $("docTitle").value = cur.title || "";
-  const words = (cur.text || "").trim().split(/\s+/).filter(Boolean).length;
-  const mins = Math.max(1, Math.round(words / (150 * settings.rate)));
-  $("meta").textContent = words ? `${words.toLocaleString("de-DE")} Wörter · etwa ${mins} Min. Hörzeit · ${segs.length} Sätze` : "";
+  const words = (cur.text || "").trim().split(/\s+/).filter(Boolean).length, mins = Math.max(1, Math.round(words / (150 * settings.rate)));
+  const dur = mins < 90 ? mins + " Min." : Math.floor(mins / 60) + " Std. " + (mins % 60 ? mins % 60 + " Min." : "");
+  $("meta").textContent = words ? `${words.toLocaleString("de-DE")} Wörter · etwa ${dur} Hörzeit` + (chapters.length > 1 ? ` · ${chapters.length} Kapitel` : "") : "";
+  $("btnPage").hidden = !(cur.photo && NV);
   mark(); showDirection();
+  const doc = cur; clearTimeout(render.t);
+  if(segs.length) render.t = setTimeout(() => { if(cur !== doc) return; understand(); document.querySelectorAll(".s").forEach(el => { el.dataset.m = getDir(+el.dataset.i).mood; }); fillVoiceSelect(); showDirection(); }, 60);
 }
+// up to 1.2 a place was a sentence number of the old splitter: find the same spot in the new one
+function carryPlace(text, old){
+  const ps = text.replace(/\r/g,"").split(/\n\s*\n+/).map(p => p.replace(/-\n(?=\p{Ll})/gu,"").replace(/\s*\n\s*/g," ").trim()).filter(Boolean);
+  const sg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("de", {granularity:"sentence"}) : null; let n = 0, chars = 0, hit = -1;
+  const ABB = /(\b(z\.B|d\.h|u\.a|bzw|ca|Dr|Nr|S|vgl|usw|etc|Hr|Fr|Prof|St|Str|Mio|Mrd|evtl|ggf|inkl|zzgl)\.|\b\d+\.)\s*$/i;
+  const count = x => { if(n++ === old) hit = chars; chars += x.replace(/\s/g, "").length; };
+  for(const p of ps){
+    const merged = [];
+    (sg ? Array.from(sg.segment(p), x => x.segment) : p.split(/(?<=[.!?…])\s+/)).forEach(x => { const l = merged.length - 1; if(l >= 0 && ABB.test(merged[l]) && /^\s*\p{Ll}/u.test(x)) merged[l] += x; else merged.push(x); });
+    for(let x of merged){
+      x = x.trim(); if(!x) continue;
+      while(x.length > 260){ let cut = x.lastIndexOf(", ", 240); if(cut < 80) cut = x.lastIndexOf(" ", 240); if(cut < 40) cut = 240; count(x.slice(0, cut + 1)); x = x.slice(cut + 1).trim(); }
+      if(x) count(x);
+    }
+  }
+  const all = chars;
+  if(hit < 0) return 0;
+  let c = 0; const total = segs.reduce((a, x) => a + x.text.replace(/\s/g, "").length, 0), want = hit / Math.max(1, all) * total;
+  for(let i = 0; i < segs.length; i++){ if(c >= want - 2) return i; c += segs[i].text.replace(/\s/g, "").length; }
+  return 0;
+}
+function drawView(){
+  const reader = $("reader"); reader.textContent = "";
+  if(!segs.length){
+    vNow = 0; const e = document.createElement("p"); e.className = "empty";
+    e.textContent = cur.lost ? "Der Text zu diesem Eintrag fehlt auf dem Gerät. Bitte lade die Datei noch einmal." : "Noch kein Text. Fotografiere eine Seite, lade ein Buch (EPUB, PDF, Word) oder füge Text ein.";
+    reader.append(e); ["navTop", "navBot"].forEach(n => { $(n).hidden = true; }); return;
+  }
+  vNow = viewOf(idx); const v = views[vNow]; let pEl = null, lastP = -1;
+  for(let i = v.from; i < v.to; i++){
+    const sg = segs[i];
+    if(sg.p !== lastP){ pEl = document.createElement(sg.h ? "h3" : "p"); reader.append(pEl); lastP = sg.p; }
+    const sp = document.createElement("span"); sp.className = "s"; sp.dataset.i = i; sp.textContent = sg.text; sp.dataset.m = getDir(i).mood;
+    pEl.append(sp, sg.br ? document.createElement("br") : document.createTextNode(" "));
+  }
+  ["navTop", "navBot"].forEach(n => {
+    const nav = $(n); nav.textContent = ""; nav.hidden = views.length < 2; if(nav.hidden) return;
+    const arrow = (d, label, path) => { const b = document.createElement("button"); b.type = "button"; b.className = "iconbtn"; b.setAttribute("aria-label", label); b.disabled = !views[vNow + d]; b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`; b.onclick = () => goTo(views[vNow + d].from, true); return b; };
+    const mid = document.createElement("button"); mid.type = "button"; mid.className = "chip mid"; mid.append(Object.assign(document.createElement("span"), {textContent: viewTitle(v)})); mid.setAttribute("aria-label", "Inhalt öffnen: " + viewTitle(v)); mid.onclick = openChapters;
+    nav.append(arrow(-1, "Zurück", "M15 5l-7 7 7 7"), mid, arrow(1, "Weiter", "M9 5l7 7-7 7"));
+  });
+}
+const viewTitle = v => (v.t || "Abschnitt " + (views.indexOf(v) + 1) + " von " + views.length) + (v.t && v.parts > 1 ? " (" + v.part + "/" + v.parts + ")" : "");
+function goTo(i, top){ if(playing) play(i); else { idx = i; mark("force"); } if(top) $("navTop").scrollIntoView({block: "start"}); }
+function openChapters(){
+  const list = $("chapList"); list.textContent = ""; const cps = 14.5 * settings.rate;
+  const rows = chapters.length > 1 ? chapters.map((c, k) => ({from: c.i, to: chapters[k + 1] ? chapters[k + 1].i : segs.length, t: c.t})) : views.map(v => ({from: v.from, to: v.to, t: viewTitle(v) + ": " + segs[v.from].text.slice(0, 40) + "…"}));
+  rows.forEach(c => { const b = document.createElement("button"); b.type = "button"; const on = idx >= c.from && idx < c.to; b.setAttribute("aria-current", on); b.append(Object.assign(document.createElement("span"), {textContent: c.t}), Object.assign(document.createElement("small"), {textContent: fmtTime((cumChars[c.to] - cumChars[c.from]) / cps)})); b.onclick = () => { closeChapters(); goTo(c.from, true); }; list.append(b); });
+  $("chapSheet").hidden = false; $("sheetBg").hidden = false; const on = list.querySelector('[aria-current="true"]'); if(on) on.scrollIntoView({block: "center"});
+}
+function closeChapters(){ $("chapSheet").hidden = true; $("sheetBg").hidden = true; }
 
 // listening time is estimated from characters (about 14.5 per second at 1×)
 let cumChars = [0];
@@ -648,6 +752,7 @@ function seekTo(frac){
   if(playing) play(n); else { idx = n; mark("force"); }
 }
 function mark(scroll){
+  if(segs.length && views.length && (vNow < 0 || !views[vNow] || idx < views[vNow].from || idx >= views[vNow].to)) drawView();
   document.querySelectorAll(".s.on").forEach(e => e.classList.remove("on"));
   document.querySelectorAll(".s").forEach(e => e.classList.toggle("done", playing && +e.dataset.i < idx));
   const el = document.querySelector(`.s[data-i="${idx}"]`);
@@ -657,7 +762,7 @@ function mark(scroll){
     if(r.top < 80 || r.bottom > innerHeight - 200) el.scrollIntoView({block:"center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   }
   const role = playing && segs[idx] ? getDir(idx).role : "n";
-  const talker = role === "f" || role === "m" ? role : settings.gender;
+  const talker = role === "f" || role === "m" ? role : G();
   $("gF").classList.toggle("talking", talker === "f"); $("gM").classList.toggle("talking", talker === "m");
   if(playing && segs[idx]){ const m = getDir(idx).mood; $("voiceLine").dataset.mood = (STYLES[m] || STYLES.narr).label; } else delete $("voiceLine").dataset.mood;
   $("progBar").style.width = segs.length ? ((idx + (playing?1:0)) / segs.length * 100) + "%" : "0";
@@ -685,15 +790,15 @@ function voiceScore(v){
 }
 function allVoices(){ try{ return speechSynthesis.getVoices() || []; }catch(e){ return []; } }
 function langVoices(){
-  const base = settings.lang.slice(0,2).toLowerCase();
+  const base = LANG().slice(0,2).toLowerCase();
   const vs = allVoices().filter(v => (v.lang||"").toLowerCase().replace("_","-").startsWith(base));
   return vs.sort((a,b) => voiceScore(b) - voiceScore(a));
 }
 function pickDeviceVoice(g, avoid){
-  g = g || settings.gender;
+  g = g || G();
   const vs = langVoices();
   const key = g === "f" ? "voiceF" : "voiceM";
-  let v = g === settings.gender ? vs.find(x => x.voiceURI === settings[key]) : vs.find(x => x.voiceURI === settings[key] && x !== avoid);
+  let v = g === G() ? vs.find(x => x.voiceURI === settings[key]) : vs.find(x => x.voiceURI === settings[key] && x !== avoid);
   if(!v) v = vs.find(x => voiceGender(x) === g && x !== avoid) || vs.find(x => voiceGender(x) === g);
   let pitchFix = 1;
   if(!v){ v = vs[0] || null; if(v){ const vg = voiceGender(v); if(vg !== g) pitchFix = g === "m" ? 0.8 : 1.15; } }
@@ -710,11 +815,13 @@ const GEMINI_VOICES = {
 };
 // the narrator's voice: chosen by hand, or automatically from the text analysis and the genre
 function narratorVoice(g){
-  g = g || settings.gender;
+  g = g || G();
+  const mine = cur.pick && cur.pick[g]; if(mine && VT()[g].some(v => v[0] === mine)) return mine;
   if(settings.autoCast){
     const d = validDir(), c = d && d.cast;
-    if(settings.style === "auto" && c && c.gender === g && VT()[g].some(v => v[0] === c.voice)) return c.voice;
-    return ((SV()[activeStyle()] || SV().narr)[g])[0];
+    if(STYLE() === "auto" && c && c.gender === g && VT()[g].some(v => v[0] === c.voice)) return c.voice;
+    const fit = (SV()[activeStyle()] || SV().narr)[g], favs = settings.favVoices || [];
+    return fit.find(v => favs.includes(v)) || fit[0];
   }
   return settings[vKey(g)];
 }
@@ -745,17 +852,17 @@ function fillVoiceSelect(){
   const sel = $("voice"); sel.textContent = "";
   $("voiceHint").hidden = settings.engine !== "device";
   if(aiVoices()){
-    VT()[settings.gender].forEach(([k,l]) => sel.append(new Option(`${settings.gender==="f"?"♀":"♂"} ${k} · ${l}`, k)));
+    VT()[G()].forEach(([k,l]) => sel.append(new Option(`${G()==="f"?"♀":"♂"} ${k} · ${l}`, k)));
     sel.prepend(new Option("✦ Automatisch passend zum Text (" + narratorVoice() + ")", ""));
-    sel.value = settings.autoCast ? "" : settings[vKey(settings.gender)];
+    sel.value = cur.pick && cur.pick[G()] || (settings.autoCast ? "" : settings[vKey(G())]);
   }else if(settings.engine === "claude"){
     CLAUDE_VOICES.forEach(([k,l]) => { const o = new Option(l, k); sel.append(o); });
-    sel.value = settings.gender === "f" ? settings.claudeF : settings.claudeM;
+    sel.value = G() === "f" ? settings.claudeF : settings.claudeM;
   }else{
     const vs = langVoices();
     const auto = new Option("Automatisch passend wählen", ""); sel.append(auto);
     vs.forEach(v => { const g = voiceGender(v); const o = new Option(`${g==="f"?"♀":g==="m"?"♂":"·"} ${v.name}`, v.voiceURI); sel.append(o); });
-    sel.value = settings[settings.gender === "f" ? "voiceF" : "voiceM"] || "";
+    sel.value = settings[G() === "f" ? "voiceF" : "voiceM"] || "";
     if(!vs.length){ sel.textContent = ""; sel.append(new Option("Keine Stimme für diese Sprache gefunden", "")); }
   }
   updateVoiceLine();
@@ -763,17 +870,17 @@ function fillVoiceSelect(){
 function updateVoiceLine(){
   let t;
   if(aiVoices()){
-    t = (isNV() ? (settings.gender === "f" ? "Vorleserin: " : "Vorleser: ") : (settings.gender === "f" ? "KI-Vorleserin: " : "KI-Vorleser: ")) + geminiLabel(narratorVoice()) + (settings.autoCast ? " ✦" : "");
+    t = (isNV() ? (G() === "f" ? "Vorleserin: " : "Vorleser: ") : (G() === "f" ? "KI-Vorleserin: " : "KI-Vorleser: ")) + geminiLabel(narratorVoice()) + (settings.autoCast && !(cur.pick && cur.pick[G()]) ? " ✦" : "");
   }else if(settings.engine === "claude"){
-    const k = settings.gender === "f" ? settings.claudeF : settings.claudeM;
+    const k = G() === "f" ? settings.claudeF : settings.claudeM;
     t = "KI-Stimme: " + (CLAUDE_VOICES.find(x => x[0] === k) || ["",k])[1];
   }else{
     const {v, pitch} = pickDeviceVoice();
     t = v ? "Stimme: " + v.name + (pitch !== 1 ? " (Tonhöhe angepasst)" : "") : "Keine Gerätestimme gefunden";
   }
   $("voiceLine").textContent = t;
-  $("gF").setAttribute("aria-pressed", settings.gender === "f");
-  $("gM").setAttribute("aria-pressed", settings.gender === "m");
+  $("gF").setAttribute("aria-pressed", G() === "f");
+  $("gM").setAttribute("aria-pressed", G() === "m");
   const gem = aiVoices();
   $("gF").querySelector(".nm").textContent = gem ? narratorVoice("f") : "Sprecherin";
   $("gM").querySelector(".nm").textContent = gem ? narratorVoice("m") : "Sprecher";
@@ -815,15 +922,18 @@ function play(from){
   stopAll();
   const my = token;
   setPlaying(true);
-  if(settings.style === "auto" && canDirect() && (!validDir() || validDir().done < Math.min(segs.length, 600))) analyse();
-  applyCast();
+  if(STYLE() === "auto" && canDirect() && (!validDir() || validDir().done < Math.min(segs.length, 600))) analyse();
+  understand(); applyCast();
   if(isNV() && NV) playNatural(my);
   else if(settings.engine === "gemini") playGemini(my);
   else if(settings.engine === "claude" && tts) playClaude(my); else playDevice(my);
 }
-function pause(){ stopAll(); setPlaying(false); mark("force"); }
+function pause(){ stopAll(); setPlaying(false); mark("force"); flushDocs(); }
 function finish(){ setPlaying(false); idx = 0; mark(); }
 
+const dictList = () => (settings.dict || "").split("\n").map(l => l.split("=").map(x => x.trim())).filter(x => x[0] && x[1]);
+// what the voice says for sentence i: numbers and abbreviations in words, no stray signs
+function spoken(k){ let t = K.speakText(segs[k].text, LANG().slice(0,2), dictList()); if(t && !/[\p{L}\p{N}]/u.test(t)) return ""; if(t && /[\p{L}\p{N}]$/u.test(t)) t += segs[k].c || segs[k].br ? "," : "."; return t; }
 function playDevice(my){
   if(!("speechSynthesis" in window)){ showStatus("Dieser Browser kann leider nicht vorlesen.", true); setPlaying(false); return; }
   const speakOne = () => {
@@ -838,13 +948,13 @@ function playDevice(my){
     }
     mark(true);
     group.slice(1).forEach(k => { const e = document.querySelector(`.s[data-i="${k}"]`); if(e) e.classList.add("on"); });
-    const u = new SpeechSynthesisUtterance(group.map(k => segs[k].text).join(" "));
+    const u = new SpeechSynthesisUtterance(group.map(k => spoken(k)).join(" ") || ".");
     const narrator = pickDeviceVoice();
     let {v, pitch} = narrator;
-    if(d.role === "f" || d.role === "m"){ const o = pickDeviceVoice(d.role, d.role === settings.gender ? narrator.v : null); v = o.v; pitch = o.pitch; }
+    if(d.role === "f" || d.role === "m"){ const o = pickDeviceVoice(d.role, d.role === G() ? narrator.v : null); v = o.v; pitch = o.pitch; }
     else if(d.role === "d") pitch *= 1.03;
     if(v) u.voice = v;
-    u.lang = v ? v.lang : settings.lang;
+    u.lang = v ? v.lang : LANG();
     u.rate = clamp(settings.rate * (1 + (d.rate - 1) * 0.4), 0.5, 2); u.pitch = clamp(pitch * (1 + (d.pitch - 1) * 0.3), 0.5, 2);
     const lastK = group[group.length-1], isParaEnd = !segs[lastK+1] || segs[lastK+1].p !== segs[lastK].p;
     const wait = isParaEnd ? 450 : 120;
@@ -856,16 +966,16 @@ function playDevice(my){
 }
 
 function playClaude(my){
-  const voice = settings.gender === "f" ? settings.claudeF : settings.claudeM;
+  const voice = G() === "f" ? settings.claudeF : settings.claudeM;
   const other = {airy:"rounded", glassy:"rounded", buttery:"airy", rounded:"airy"};
   const lines = segs.slice(idx).map((s, k) => {
     const d = getDir(idx + k);
     let v = voice;
-    if(d.role === "f") v = settings.gender === "f" ? (voice === "airy" ? "glassy" : "airy") : settings.claudeF;
-    else if(d.role === "m") v = settings.gender === "m" ? (voice === "rounded" ? "buttery" : "rounded") : settings.claudeM;
+    if(d.role === "f") v = G() === "f" ? (voice === "airy" ? "glassy" : "airy") : settings.claudeF;
+    else if(d.role === "m") v = G() === "m" ? (voice === "rounded" ? "buttery" : "rounded") : settings.claudeM;
     return {text: s.text.slice(0, 1990), id: String(idx + k), voice: v, rate: clamp(settings.rate * d.rate, 0.7, 1.5)};
   });
-  const opts = {voice, rate: settings.rate, language: settings.lang.slice(0,2)};
+  const opts = {voice, rate: settings.rate, language: LANG().slice(0,2)};
   const fail = e => {
     if(my !== token || !e) return;
     if(e.code === "stopped") return;
@@ -912,7 +1022,7 @@ function geminiBody(fmt, text, style){
     contents: [{role: "user", parts: [{text, speech_metadata: {style: style.say}}]}],
     generationConfig: {responseModalities: ["AUDIO"], speechConfig: {voiceConfig: {voice: voiceName}}}
   };
-  const lang = LANG_NAMES[settings.lang.slice(0,2)] || "the text's language";
+  const lang = LANG_NAMES[LANG().slice(0,2)] || "the text's language";
   return {
     contents: [{role: "user", parts: [{text: `Read the following ${lang} text aloud exactly as written, word for word, like a skilled human audiobook narrator sitting next to the listener. Delivery: ${style.say}. Do not read these instructions.\n\n${text}`}]}],
     generationConfig: {responseModalities: ["AUDIO"], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName}}}}
@@ -957,23 +1067,31 @@ async function geminiSynth(text, style){
   throw gErr("upstream_error", "Die KI-Vorleser konnten nicht sprechen (" + lastMsg.slice(0, 120) + ").");
 }
 
-function geminiVoiceFor(role){
-  const mine = narratorVoice();
+// who reads sentence i: the narrator, or the voice this character keeps through the whole book
+let castKey = "", castMap = new Map();
+function voiceAt(i, role){
+  const mine = narratorVoice(), g = role;
   if(role !== "f" && role !== "m") return mine;
-  if(role !== settings.gender) return narratorVoice(role);
-  // a character of the narrator's own gender gets a different voice of that gender
-  const alt = VT()[role].map(v => v[0]).filter(v => v !== mine);
-  return role === "f" ? (alt.includes("Kore") ? "Kore" : alt[0]) : (alt.includes("Puck") ? "Puck" : alt[0]);
+  const key = mine + "|" + settings.engine + "|" + (an ? an.hash : "");
+  if(key !== castKey){
+    castKey = key; castMap = new Map(); const use = {f: 0, m: 0};
+    // sorted from pleasant to characterful; the narrator's own voice is never a character
+    const pool = {f: VT().f.map(v => v[0]).filter(v => v !== mine), m: VT().m.map(v => v[0]).filter(v => v !== mine)};
+    castMap.pool = pool;
+    (an && an.people || []).forEach(p => { if(p.g === "f" || p.g === "m") castMap.set(p.name, pool[p.g][use[p.g]++ % pool[p.g].length]); });
+  }
+  const n = an && an.who && an.who[i];
+  return n && castMap.get(n) && VT()[g].some(v => v[0] === castMap.get(n)) ? castMap.get(n) : castMap.pool[g][castMap.pool[g].length - 1];
 }
 // groups sentences into passages with one voice and one mood, ending at paragraph ends where possible
 function geminiChunk(from, first){
   if(from >= segs.length) return null;
   const max = first ? 380 : 1000, min = first ? 150 : 350;
-  const d0 = getDir(from), voice = geminiVoiceFor(d0.role), mood = d0.mood;
+  const d0 = getDir(from), voice = voiceAt(from, d0.role), mood = d0.mood;
   const items = []; let len = 0, i = from;
   while(i < segs.length){
     const d = getDir(i);
-    if(items.length && (geminiVoiceFor(d.role) !== voice || (d.mood !== mood && segs[i].p !== segs[i-1].p))) break;
+    if(items.length && (voiceAt(i, d.role) !== voice || (d.mood !== mood && segs[i].p !== segs[i-1].p))) break;
     if(items.length && len + segs[i].text.length > max) break;
     items.push(i); len += segs[i].text.length + 1; i++;
     if(len >= min && segs[i] && segs[i].p !== segs[i-1].p) break;
@@ -1050,7 +1168,7 @@ async function geminiPreview(voice, button){
   const lines = {de: "Hallo, ich bin " + name + ". Ich lese dir deine Texte vor, ganz in Ruhe, so als säße ich direkt neben dir.", en: "Hi, I'm " + name + ". I'll read your texts to you, calmly, as if I were sitting right next to you."};
   pause(); btn.disabled = true; btn.textContent = button ? "…" : "Einen Moment …";
   try{
-    const url = await geminiSynth(lines[settings.lang.slice(0,2)] || lines.en, {voice: name, say: (STYLES[style] || STYLES.narr).say});
+    const url = await geminiSynth(lines[LANG().slice(0,2)] || lines.en, {voice: name, say: (STYLES[style] || STYLES.narr).say});
     geminiStop(); gAudio = new Audio(url); gAudio.playbackRate = clamp(settings.rate, 0.5, 2); await gAudio.play();
   }catch(e){ showStatus((e && e.message) || "Probehören hat nicht geklappt.", true); }
   finally{ btn.disabled = false; btn.textContent = old; }
@@ -1076,20 +1194,30 @@ function nvUi(){
 }
 function nvChunk(from, first){
   if(from >= segs.length) return null;
-  const max = first ? 200 : 650, min = first ? 60 : 250;
-  const d0 = getDir(from), voice = geminiVoiceFor(d0.role), mood = d0.mood;
-  const items = []; let len = 0, i = from;
+  const max = first ? 200 : 600, min = first ? 60 : 250;
+  const items = [], said = []; let len = 0, i = from;
+  while(i < segs.length && !spoken(i)){ items.push(i); said.push(""); i++; }          // ornaments and rules between scenes: only a pause
+  if(i >= segs.length) return null;
+  const d0 = getDir(i), voice = voiceAt(i, d0.role), mood = d0.mood, lead = i, head = segs[i].h;
   while(i < segs.length){
-    const d = getDir(i);
-    if(items.length && (geminiVoiceFor(d.role) !== voice || (d.mood !== mood && segs[i].p !== segs[i-1].p))) break;
-    if(items.length && len + segs[i].text.length > max) break;
-    items.push(i); len += segs[i].text.length + 1; i++;
+    const d = getDir(i), t = spoken(i);
+    if(i > lead && (head || segs[i].h || !t || voiceAt(i, d.role) !== voice || (d.mood !== mood && segs[i].p !== segs[i-1].p))) break;
+    if(i > lead && len + t.length > max) break;
+    items.push(i); said.push(t); len += t.length + 1; i++;
     if(len >= min && segs[i] && segs[i].p !== segs[i-1].p) break;
   }
-  const text = items.map(k => segs[k].text).join(" ");
-  const st = STYLES[mood] || STYLES.narr, paraEnd = !segs[i] || segs[i].p !== segs[i-1].p;
-  return {from, to: items[items.length-1], items, text, sid: NV_SID[voice] != null ? NV_SID[voice] : 0,
-    speed: clamp(settings.rate * (1 + (st.rate - 1) * 0.5), 0.6, 1.8), pause: paraEnd ? 450 : 90};
+  const st = STYLES[mood] || STYLES.narr, next = segs[i], paraEnd = !next || next.p !== segs[i-1].p, scene = next && !spoken(i);
+  // pauses as a person would make them: a breath after a sentence, longer between paragraphs, longest after headings and scenes
+  let pause = head ? 850 : scene ? 1100 : paraEnd ? 430 + (st.pause - 250) * 0.5 : /[.!?…]["“”»«]?\s*$/.test(segs[i-1].text) ? 240 : 110;
+  return {from, to: i - 1, items, lens: said.map(t => t.length + 1), text: said.join(" ").trim(), sid: NV_SID[voice] != null ? NV_SID[voice] : 0,
+    speed: clamp(settings.rate * castTempo() * (1 + (st.rate - 1) * 0.5) * (head ? 0.95 : 1), 0.6, 1.8), pause: Math.round(pause / clamp(settings.rate, 0.7, 1.5))};
+}
+let nvAll = false;
+const nvPack = (c, k) => ({id: nvToken + ":" + k, text: c.text, sid: c.sid, speed: c.speed, pause: c.pause, steps: 6, lang: LANG().slice(0,2)});
+function nvMore(n){   // the next passages; a whole book at once would be far too much
+  const from = nvChunks.length;
+  while(!nvAll && nvChunks.length < from + n){ const last = nvChunks[nvChunks.length - 1], c = nvChunk(last ? last.to + 1 : idx, !last); if(c) nvChunks.push(c); else nvAll = true; }
+  return nvChunks.slice(from).map((c, j) => nvPack(c, from + j));
 }
 function playNatural(my){
   const st = nvStatus();
@@ -1099,11 +1227,10 @@ function playNatural(my){
     showStatus("Die natürlichen Stimmen werden einmalig geladen (etwa " + (st.mb || 129) + " MB). Bis dahin liest die Gerätestimme.", false, true);
     playDevice(my); return;
   }
-  nvWaiting = false; nvToken = my; nvChunks = [];
-  for(let c = nvChunk(idx, true); c; c = nvChunk(c.to + 1, false)) nvChunks.push(c);
-  if(!nvChunks.length){ finish(); return; }
-  const lang = settings.lang.slice(0,2);
-  LeselichtNative.nvPlay(JSON.stringify(nvChunks.map((c, k) => ({id: my + ":" + k, text: c.text, sid: c.sid, speed: c.speed, pause: c.pause, steps: 6, lang}))));
+  nvWaiting = false; nvToken = my; nvChunks = []; nvAll = false;
+  const first = nvMore(16);
+  if(!first.length){ finish(); return; }
+  LeselichtNative.nvPlay(JSON.stringify(first));
   const slow = setTimeout(() => { if(my === token && playing && idx === nvChunks[0].from) showStatus("Die Stimme bereitet sich vor …", false, true); }, 1500);
   nvChunks.slow = slow;
 }
@@ -1113,7 +1240,7 @@ function nvPreview(name, btn){
   if(st.state !== "ready"){ if(st.state !== "downloading" && st.state !== "unpacking") LeselichtNative.nvDownload(); showStatus("Die natürlichen Stimmen werden einmalig geladen (etwa " + (st.mb || 129) + " MB). Danach kannst du sie anhören.", false, true); return; }
   pause();
   const lines = {de: "Hallo, ich bin " + name + ". Ich lese dir deine Bücher vor, ganz in Ruhe, so als säße ich direkt neben dir.", en: "Hi, I'm " + name + ". I'll read your books to you, calmly, as if I were sitting right next to you."};
-  LeselichtNative.nvPlay(JSON.stringify([{id: "p:0", text: lines[settings.lang.slice(0,2)] || lines.en, sid: NV_SID[name] || 0, speed: clamp(settings.rate, 0.6, 1.8), steps: 6, lang: settings.lang.slice(0,2)}]));
+  LeselichtNative.nvPlay(JSON.stringify([{id: "p:0", text: lines[LANG().slice(0,2)] || lines.en, sid: NV_SID[name] || 0, speed: clamp(settings.rate, 0.6, 1.8), steps: 6, lang: LANG().slice(0,2)}]));
 }
 window.__leselichtNv = ev => {
   if(!ev) return;
@@ -1128,13 +1255,13 @@ window.__leselichtNv = ev => {
   if(ev.t === "err" && !ev.id && nvToken === token && playing && isNV()){ fallbackToDevice(ev.msg); return; }
   if(+tok !== nvToken || nvToken !== token) return;
   const c = nvChunks[+k]; if(!c) return;
-  if(ev.t === "start"){ clearTimeout(nvChunks.slow); if(/Stimme bereitet/.test($("statusText").textContent)) showStatus(""); idx = c.from; mark(true); }
+  if(ev.t === "start"){ clearTimeout(nvChunks.slow); if(/Stimme bereitet/.test($("statusText").textContent)) showStatus(""); idx = c.from; mark(true); if(!nvAll && nvChunks.length - +k < 12){ const m = nvMore(8); if(m.length) LeselichtNative.nvAdd(JSON.stringify(m)); } }
   else if(ev.t === "prog"){
-    const lens = c.items.map(j => segs[j].text.length + 2), total = lens.reduce((x, y) => x + y, 0), f = ev.f * total;
+    const lens = c.lens, total = lens.reduce((x, y) => x + y, 0), f = ev.f * total;
     let acc = 0, n = 0; while(n < lens.length - 1 && acc + lens[n] < f){ acc += lens[n]; n++; }
     if(idx !== c.items[n]){ idx = c.items[n]; mark(true); }
   }
-  else if(ev.t === "end"){ idx = c.to + 1; if(+k === nvChunks.length - 1) finish(); }
+  else if(ev.t === "end"){ if(nvAll && +k === nvChunks.length - 1){ idx = c.to; finish(); } else idx = Math.min(c.to + 1, segs.length - 1); }
   else if(ev.t === "err") fallbackToDevice(ev.msg);
 };
 function fallbackToDevice(msg){
@@ -1160,81 +1287,242 @@ function jump(d){
 // ---------- sources ----------
 function showStatus(msg, err, busy){
   $("status").hidden = !msg; $("statusText").textContent = msg || "";
-  $("status").classList.toggle("err", !!err); $("spin").hidden = !busy;
+  $("status").classList.toggle("err", !!err); $("spin").hidden = !busy; $("btnCancel").hidden = !(busy && job);
   if(msg && !busy) { clearTimeout(showStatus.t); showStatus.t = setTimeout(() => { if($("statusText").textContent === msg) $("status").hidden = true; }, err ? 9000 : 5000); }
 }
 
-function newDoc(title, text){
+// a long import can be stopped; what has been read so far is kept where that makes sense
+let job = null;
+const stopped = () => { if(job && job.stop){ const e = new Error("Abgebrochen."); e.code = "stopped"; throw e; } };
+$("btnCancel").onclick = () => { if(job){ job.stop = true; $("btnCancel").hidden = true; } };
+async function working(f){ if(job){ showStatus("Es wird gerade noch etwas geladen. Einen Moment bitte.", false); return; } job = {}; try{ return await f(); } finally{ job = null; $("btnCancel").hidden = true; } }
+
+async function newDoc(title, text, more){
   pause(); if(analysing) analysing.abort();
-  const d = {id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,6), title: title || "Neuer Text", text: text || "", pos: 0, updated: Date.now()};
-  docs.unshift(d); cur = d; idx = 0; saveDocs(); render(); renderLib();
-  window.scrollTo({top: 0});
-  return d;
+  const d = Object.assign({id: "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,6), title: title || "Neuer Text", text: text || "", pos: 0, updated: Date.now(), sv: 2}, more || {});
+  docs.unshift(d); cur = d; idx = 0; an = null; castKey = "";
+  render(); renderLib(); window.scrollTo({top: 0});
+  const ok = await putText(d); saveDocs(true); trimMemory();
+  return ok ? d : null;
+}
+async function openDoc(d, quiet){
+  pause(); if(analysing) analysing.abort(); flushDocs();
+  await loadText(d); cur = d; idx = d.pos || 0; an = null; castKey = ""; trimMemory(); saveDocs();
+  render(); renderLib(); syncSettingsUI(); if(!quiet) mark("force");
 }
 
 function cleanName(n){ return (n || "").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Neuer Text"; }
 
-async function readFiles(files){
+function readFiles(files){ return working(() => readFilesNow(files)); }
+async function readFilesNow(files){
   files = Array.from(files || []); if(!files.length) return;
   const images = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic)$/i.test(f.name));
   const others = files.filter(f => !images.includes(f));
   for(const f of others){
     try{
       showStatus("Lese „" + f.name + "“ …", false, true);
-      const text = await extract(f);
-      if(text && text.trim()){ newDoc(cleanName(f.name), text.trim()); showStatus("„" + f.name + "“ ist bereit zum Vorlesen."); }
-      else showStatus("In „" + f.name + "“ wurde kein Text gefunden.", true);
-    }catch(e){ showStatus("„" + f.name + "“ konnte nicht gelesen werden: " + (e && e.message || e), true); }
+      const r = await extract(f), d = typeof r === "string" ? {text: r} : r;
+      const lead = d.text ? d.text.length - d.text.trimStart().length : 0;
+      if(d.text && d.text.trim()){
+        const more = {}; if(d.chapters && d.chapters.length) more.chapters = d.chapters.map(c => ({o: Math.max(0, c.o - lead), t: c.t})); if(d.subjects && d.subjects.length) more.subjects = d.subjects.slice(0, 12); if(d.desc) more.desc = d.desc.slice(0, 600); if(d.author) more.author = d.author;
+        const saved = await newDoc(d.title || cleanName(f.name), d.text.trim(), more);
+        if(saved) showStatus("„" + (d.title || f.name) + "“ ist bereit zum Vorlesen." + (d.note ? " " + d.note : ""));
+      }else showStatus("In „" + f.name + "“ wurde kein Text gefunden.", true);
+    }catch(e){ showStatus(e && e.code === "stopped" ? "Abgebrochen." : "„" + f.name + "“ konnte nicht gelesen werden: " + (e && e.message || e), !(e && e.code === "stopped")); }
   }
-  if(images.length) await ocrImages(images, cleanName(images[0].name).replace(/^(IMG|image|PXL|DSC)\s*\d*.*$/i, "") || "Foto");
+  if(images.length) await ocrImages(images, cleanName(images[0].name).replace(/^(IMG|image|PXL|DSC|Foto)\s*\d*.*$/i, "") || "Foto");
 }
 
 async function extract(f){
-  const name = f.name.toLowerCase();
-  if(name.endsWith(".pdf") || f.type === "application/pdf") return extractPdf(f);
-  if(name.endsWith(".docx")){
+  const name = f.name.toLowerCase(), head = new Uint8Array(await f.slice(0, 64).arrayBuffer()), sig = String.fromCharCode(...head);
+  // some file apps hand over files without an ending, so the first bytes decide too
+  if(name.endsWith(".pdf") || f.type === "application/pdf" || sig.startsWith("%PDF")) return extractPdf(f);
+  if(name.endsWith(".epub") || f.type === "application/epub+zip" || sig.includes("application/epub+zip")) return extractEpub(f);
+  if(name.endsWith(".docx") || (sig.startsWith("PK") && !/\.\w{3,4}$/.test(name))){
     if(!window.mammoth) throw new Error("Word-Leser nicht geladen");
-    const r = await mammoth.extractRawText({arrayBuffer: await f.arrayBuffer()});
-    return r.value;
+    const r = await mammoth.convertToHtml({arrayBuffer: await f.arrayBuffer()}, {includeDefaultStyleMap: true, convertImage: mammoth.images.imgElement(async () => ({src: ""}))});
+    return htmlBook([{html: r.value}]);
   }
-  if(/\.html?$/.test(name)){ const d = new DOMParser().parseFromString(await f.text(), "text/html"); return d.body ? d.body.innerText || d.body.textContent : ""; }
+  if(/\.x?html?$/.test(name)) return htmlBook([{html: await f.text()}]);
   if(name.endsWith(".doc")) throw new Error("Bitte als .docx oder PDF speichern");
-  return f.text();
+  if(/\.(mobi|azw3?|kfx)$/.test(name)) throw new Error("Kindle-Dateien sind verschlüsselt oder in einem eigenen Format. Bitte als EPUB oder PDF laden");
+  if(/^(PK|\x1f\x8b|Rar!|7z|ID3|\x00\x00)/.test(sig)) throw new Error("Dieses Dateiformat kann ich nicht lesen. Möglich sind EPUB, PDF, Word, TXT, HTML und Bilder");
+  const buf = await f.arrayBuffer();
+  // older German text files are often not UTF-8
+  try{ return new TextDecoder("utf-8", {fatal: true}).decode(buf); }catch(e){ return new TextDecoder(sig.startsWith("\xff\xfe") ? "utf-16le" : "windows-1252").decode(buf); }
 }
 
+// ---- e-books and other HTML: text with headings as chapters, without notes, page numbers and navigation ----
+const BLOCK = /^(p|div|h[1-6]|li|blockquote|section|article|header|footer|tr|dt|dd|figcaption|pre|hr|table|ul|ol|aside|body|center|main|figure)$/;
+const SKIP = /^(script|style|head|nav|svg|img|audio|video|iframe|noscript|object|math|rt|rp|button|title)$/;
+function htmlBook(parts){
+  let text = ""; const chapters = [];
+  const addBlock = (t, head) => { t = t.replace(/[ \t\u00a0\r\n]+/g, " ").replace(/ ?\u2028 ?/g, "\n").replace(/\u00ad/g, "").trim(); if(!t) return; if(text) text += "\n\n"; if(head) chapters.push({o: text.length, t: t.replace(/\n/g, " ").slice(0, 110), lv: head}); text += t; };
+  for(const part of parts){
+    const doc = new DOMParser().parseFromString(part.html, "text/html"), before = chapters.length, start = text.length; let run = "";
+    const flush = head => { addBlock(run, head); run = ""; };
+    const walk = (el, head) => {
+      for(const n of el.childNodes){
+        if(n.nodeType === 3){ run += n.data; continue; }
+        if(n.nodeType !== 1) continue;
+        const tag = n.localName.replace(/^.*:/, ""), type = (n.getAttribute("epub:type") || "") + " " + (n.getAttribute("role") || "") + " " + (n.getAttribute("class") || "");
+        if(SKIP.test(tag) || n.hasAttribute("hidden")) continue;
+        if(/\b(footnotes?|endnotes?|rearnotes?|doc-(?:footnote|endnotes?)|pagebreak|doc-pagebreak|pagenum|pageno)\b/i.test(type)) continue;
+        if(/\b(noteref|doc-noteref|footnote-ref|fnref)\b/i.test(type)) continue;
+        if(tag === "sup" && /^\s*[\[(]?[\d*†]{1,4}[\])]?\s*$/.test(n.textContent)) continue;
+        if(tag === "a" && /^#|#/.test(n.getAttribute("href") || "") && /^\s*[\[(]?\d{1,4}[\])]?\s*$/.test(n.textContent) && !head) continue;
+        if(tag === "br"){ run += "\u2028"; continue; }
+        if(tag === "hr"){ flush(); continue; }
+        const h = /^h[1-6]$/.test(tag) ? +tag[1] : 0;
+        if(BLOCK.test(tag)){ flush(); walk(n, h || head); flush(h || head); }
+        else if(tag === "td" || tag === "th"){ walk(n, head); run += " "; }
+        else walk(n, head);
+      }
+    };
+    walk(doc.body || doc.documentElement, 0); flush();
+    // a file of the book without its own heading takes its name from the table of contents
+    if(part.title && chapters.length === before && text.length > start) chapters.push({o: start ? start + 2 : 0, t: part.title, lv: 1});
+  }
+  // the level that really divides the book; single big titles and tiny subheadings are not chapters
+  let use = chapters; const by = {}; chapters.forEach(c => { (by[c.lv] = by[c.lv] || []).push(c); });
+  const lv = Object.keys(by).map(Number).sort(); if(lv.length > 1){ let acc = []; for(const l of lv){ acc = acc.concat(by[l]); if(acc.length >= 4) break; } use = acc.sort((a, b) => a.o - b.o); }
+  use = use.filter((c, i) => !use[i + 1] || use[i + 1].o - c.o > c.t.length + 4 || use[i + 1].lv <= c.lv);
+  if(use.length > 400 || (use.length > 3 && text.length / use.length < 300)) use = [];
+  return {text, chapters: use.map(c => ({o: c.o, t: c.t}))};
+}
+async function extractEpub(f){
+  if(!window.fflate) throw new Error("E-Book-Leser nicht geladen");
+  const buf = new Uint8Array(await f.arrayBuffer());
+  const files = await new Promise((res, rej) => fflate.unzip(buf, {filter: x => /\.(x?html?|xml|opf|ncx)$/i.test(x.name) || /encryption|rights/i.test(x.name)}, (e, d) => e ? rej(new Error("Die Datei ist beschädigt")) : res(d)));
+  const str = n => { const b = files[n]; if(!b) return null; const head = new TextDecoder("latin1").decode(b.subarray(0, 120)), enc = (head.match(/encoding=["']([\w-]+)/i) || [])[1]; try{ return new TextDecoder(enc || "utf-8").decode(b); }catch(e){ return new TextDecoder().decode(b); } };
+  const xml = t => new DOMParser().parseFromString(t, "application/xml"), all = (d, n) => Array.from(d.getElementsByTagNameNS("*", n));
+  const enc = str("META-INF/encryption.xml");
+  if(enc && all(xml(enc), "CipherReference").some(c => /\.x?html?$/i.test(c.getAttribute("URI") || ""))) throw new Error("Dieses E-Book ist kopiergeschützt (DRM). Solche Bücher kann nur die App des Händlers öffnen");
+  const con = str("META-INF/container.xml"); let opfName = con && (all(xml(con), "rootfile")[0] || {getAttribute(){}}).getAttribute("full-path");
+  if(!opfName || !files[opfName]) opfName = Object.keys(files).find(n => /\.opf$/i.test(n));
+  if(!opfName) throw new Error("Das E-Book hat kein Inhaltsverzeichnis");
+  const opf = xml(str(opfName)), dir = opfName.includes("/") ? opfName.slice(0, opfName.lastIndexOf("/") + 1) : "";
+  const path = (base, href) => { const out = []; (base + decodeURIComponent(href.split("#")[0])).split("/").forEach(x => { if(x === "..") out.pop(); else if(x && x !== ".") out.push(x); }); return out.join("/"); };
+  const meta = n => all(opf, n).map(x => x.textContent.trim()).filter(Boolean), items = {};
+  all(opf, "item").forEach(i => { items[i.getAttribute("id")] = {href: path(dir, i.getAttribute("href") || ""), type: i.getAttribute("media-type") || "", props: i.getAttribute("properties") || ""}; });
+  // names of the chapters from the table of contents
+  const names = {}, nav = Object.values(items).find(i => /\bnav\b/.test(i.props)), ncx = Object.values(items).find(i => /ncx/.test(i.type));
+  const put = (base, href, t) => { const k = path(base, href); t = (t || "").replace(/\s+/g, " ").trim(); if(t && !names[k]) names[k] = t; };
+  const baseOf = n => n.includes("/") ? n.slice(0, n.lastIndexOf("/") + 1) : "";
+  if(nav && files[nav.href]){ const d = new DOMParser().parseFromString(str(nav.href), "text/html"); const toc = Array.from(d.querySelectorAll("nav")).find(x => /toc/.test(x.getAttribute("epub:type") || "")) || d; toc.querySelectorAll("a[href]").forEach(a => put(baseOf(nav.href), a.getAttribute("href"), a.textContent)); }
+  else if(ncx && files[ncx.href]) all(xml(str(ncx.href)), "navPoint").forEach(p => { const c = all(p, "content")[0], l = all(p, "text")[0]; if(c && l) put(baseOf(ncx.href), c.getAttribute("src") || "", l.textContent); });
+  const spine = all(opf, "itemref").filter(x => x.getAttribute("linear") !== "no").map(x => items[x.getAttribute("idref")]).filter(i => i && files[i.href] && !/\bnav\b/.test(i.props));
+  const FRONT = /^(cover|umschlag|titelseite|titel|impressum|copyright|inhalt|inhaltsverzeichnis|contents|table of contents|title page|verlagsanzeige|werbung|newsletter|leseprobe.*|über den autor|über die autorin)$/i;
+  const parts = [];
+  for(let i = 0; i < spine.length; i++){
+    const it = spine[i], html = str(it.href), title = names[it.href]; stopped();
+    const plain = html.replace(/<(head|style|script)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if(!plain) continue;
+    if(title && FRONT.test(title.trim())) continue;
+    if(/ISBN[\s:-]*[\d-]{10}/.test(plain) && plain.length < 6000 && /(©|copyright|impressum|alle rechte|all rights)/i.test(plain)) continue;
+    if((html.match(/<a\b/gi) || []).length > 6 && (html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || []).join("").replace(/<[^>]+>/g, "").length > plain.length * 0.6) continue;     // a page of links is a table of contents
+    parts.push({html, title});
+  }
+  const b = htmlBook(parts.length ? parts : spine.map(i => ({html: str(i.href), title: names[i.href]})));
+  const t = meta("title")[0], a = meta("creator")[0];
+  return Object.assign(b, {title: t ? t + (a ? " – " + a : "") : "", author: a || "", subjects: meta("subject"), desc: (meta("description")[0] || "").replace(/<[^>]+>/g, " ")});
+}
+
+// ---- PDF: text by position on the page, so running heads, page numbers and footnotes can be left out ----
+const canOcr = () => !!(window.LeselichtNative && LeselichtNative.ocr);
+async function pageImage(page, width){
+  const v1 = page.getViewport({scale: 1}), vp = page.getViewport({scale: clamp(width / v1.width, 0.5, 4)}), c = document.createElement("canvas");
+  c.width = Math.round(vp.width); c.height = Math.round(vp.height); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  await page.render({canvasContext: g, viewport: vp}).promise; return c;
+}
 async function extractPdf(f){
   if(!window.pdfjsLib) throw new Error("PDF-Leser nicht geladen");
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  const pdf = await pdfjsLib.getDocument({data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false}).promise;
-  const pages = [];
-  for(let p = 1; p <= pdf.numPages; p++){
-    showStatus(`Lese PDF-Seite ${p} von ${pdf.numPages} …`, false, true);
-    const page = await pdf.getPage(p);
-    const tc = await page.getTextContent();
-    let s = "";
-    tc.items.forEach(it => { s += it.str; s += it.hasEOL ? "\n" : (it.str && !/\s$/.test(it.str) ? " " : ""); });
-    pages.push(s.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n"));
+  let pdf; try{ pdf = await pdfjsLib.getDocument({data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false, disableFontFace: true}).promise; }
+  catch(e){ throw new Error(e && e.name === "PasswordException" ? "Das PDF ist mit einem Passwort geschützt" : "Das PDF ist beschädigt"); }
+  const pages = [], scans = [], n = pdf.numPages; let cut = false;
+  for(let p = 1; p <= n; p++){
+    if(job && job.stop){ if(pages.some(x => x.lines.length)) { cut = true; break; } stopped(); }
+    if(p % 5 === 1 || n < 20) showStatus(`Lese PDF-Seite ${p} von ${n} …`, false, true);
+    const page = await pdf.getPage(p), vp = page.getViewport({scale: 1}), tc = await page.getTextContent();
+    const turned = vp.rotation % 180 !== 0, lines = K.pdfLines(tc.items, turned ? vp.height : vp.width, turned ? vp.width : vp.height, page.view);
+    pages.push({w: vp.width, h: vp.height, lines});
+    if(lines.reduce((a, l) => a + l.text.replace(/\s/g, "").length, 0) < 25) scans.push(p);
+    page.cleanup();
+    if(p % 25 === 0) await new Promise(r => setTimeout(r));
   }
-  let text = pages.join("\n\n").replace(/([^\n.!?:])\n(?=[^\n])/g, "$1 ");
-  if(text.replace(/\s/g, "").length < 20 * pdf.numPages * 0.2 + 5){
-    // scanned PDF: render pages and recognise the text from the images
-    const blobs = [];
-    const max = Math.min(pdf.numPages, 20);
-    for(let p = 1; p <= max; p++){
-      showStatus(`Gescanntes PDF: bereite Seite ${p} von ${max} vor …`, false, true);
-      const page = await pdf.getPage(p);
-      const vp = page.getViewport({scale: 1.6});
-      const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
-      await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
-      blobs.push(await new Promise(r => c.toBlob(r, "image/jpeg", 0.85)));
+  const scanned = scans.length > pages.length * 0.6;
+  if(scans.length && canOcr()){
+    for(let k = 0; k < scans.length; k++){
+      if(job && job.stop){ cut = true; break; }
+      const p = scans[k]; showStatus((scanned ? "Gescanntes PDF: erkenne Seite " : "Erkenne gescannte Seite ") + `${k + 1} von ${scans.length} …`, false, true);
+      const page = await pdf.getPage(p), c = await pageImage(page, 1700), r = await ocrCanvas(c).catch(() => null); c.width = c.height = 1; page.cleanup();
+      if(r && r.lines.length) pages[p - 1] = r;
     }
-    const t = await recognise(blobs);
-    return t;
+  }else if(scanned){
+    const blobs = [], max = Math.min(n, 20);
+    for(let p = 1; p <= max; p++){ stopped(); showStatus(`Gescanntes PDF: bereite Seite ${p} von ${max} vor …`, false, true); const c = await pageImage(await pdf.getPage(p), 1100); blobs.push(await new Promise(r => c.toBlob(r, "image/jpeg", 0.85))); }
+    return recognise(blobs);
   }
-  return text;
+  // recognised pages and text pages are measured differently: bring them to one scale
+  pages.forEach(p => { if(p.ocr){ const q = pages.find(x => !x.ocr && x.lines.length), k = q ? q.w / p.w : 1; p.lines.forEach(l => { l.x *= k; l.y *= k; l.w *= k; l.size *= k; }); p.w *= k; p.h *= k; } });
+  const b = K.pagesToText(pages);
+  try{ const o = await pdfOutline(pdf, b); if(o.length > 1) b.chapters = o; }catch(e){}
+  let info = null; try{ info = (await pdf.getMetadata()).info; }catch(e){}
+  const t = info && info.Title && /\p{L}{3}/u.test(info.Title) && !/\.(docx?|pdf|indd|qxd|tex|dvi)\b|^microsoft|untitled|unbenannt|^dokument\d*$/i.test(info.Title) ? info.Title.trim().slice(0, 120) : "";
+  pdf.destroy();
+  return {text: b.text, chapters: b.chapters, title: t, note: cut ? "Du hast vorher abgebrochen, deshalb fehlt der Rest." : ""};
+}
+async function pdfOutline(pdf, b){
+  let o = await pdf.getOutline(); if(!o || !o.length) return [];
+  while(o.length === 1 && o[0].items && o[0].items.length) o = o[0].items;
+  if(o.length > 300) return [];
+  const out = [], flat = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  for(const it of o){
+    let d = it.dest; if(typeof d === "string") d = await pdf.getDestination(d); if(!d) continue;
+    const p = typeof d[0] === "object" && d[0] ? await pdf.getPageIndex(d[0]) : +d[0]; let from = b.pageStart[p], q = p; while(from === undefined && q < b.pageStart.length) from = b.pageStart[++q]; if(from === undefined) continue;
+    const to = b.pageStart.find((x, k) => k > q && x !== undefined) || b.text.length, want = flat(it.title).slice(0, 24); let at = from;
+    if(want) for(const x of K.paragraphs(b.text.slice(from, to))) if(flat(x.raw.slice(0, 140)).includes(want)){ at = from + x.o; break; }
+    const t = it.title.replace(/\s+/g, " ").trim(); if(t && (!out.length || at > out[out.length - 1].o)) out.push({o: at, t: t.slice(0, 110)});
+  }
+  return out;
+}
+
+// ---- text recognition on the phone (ML Kit in the app) ----
+let ocrSeq = 0; const ocrWait = {};
+window.__leselichtOcr = (id, data, err) => { const w = ocrWait[id]; delete ocrWait[id]; if(w) data ? w.res(data) : w.rej(new Error(err || "Texterkennung fehlgeschlagen")); };
+function ocrCanvas(c){
+  return new Promise((res, rej) => { const id = "o" + (++ocrSeq); ocrWait[id] = {res, rej}; LeselichtNative.ocr(id, c.toDataURL("image/jpeg", 0.92).split(",")[1]); }).then(levelPage);
+}
+// turns the page straight: every photo is a little (or a quarter turn) askew
+function levelPage(d){
+  const L = d.lines.filter(l => l.text.trim()), as = L.filter(l => l.text.length > 8).map(l => l.a).sort((a, b) => a - b), a = as.length ? as[as.length >> 1] : 0;
+  const co = Math.cos(-a), si = Math.sin(-a), X = d.w / 2, Y = d.h / 2, side = Math.abs(Math.sin(a)) > 0.7, w = side ? d.h : d.w, h = side ? d.w : d.h;
+  const ls = L.filter(l => Math.abs(Math.atan2(Math.sin(l.a - a), Math.cos(l.a - a))) < 0.35).map(l => { const x = l.cx - X, y = l.cy - Y, cx = x * co - y * si + w / 2, cy = x * si + y * co + h / 2; return {x: cx - l.w / 2, y: cy - l.h / 2, w: l.w, h: l.h, text: l.text}; });
+  return {w, h, lines: K.ocrLines(ls, w), ocr: true};
+}
+async function photoCanvas(blob){
+  const url = URL.createObjectURL(blob);
+  try{
+    const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = () => { const e = new Error("Bild nicht lesbar"); e.code = "image_rejected"; rej(e); }; img.src = url; });
+    const k = Math.min(1, 2600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function readPhotos(blobs){
+  const pages = [];
+  for(let i = 0; i < blobs.length; i++){
+    if(job && job.stop) break;
+    showStatus("Erkenne Text" + (blobs.length > 1 ? ` auf Bild ${i + 1} von ${blobs.length}` : "") + " …", false, true);
+    const c = await photoCanvas(blobs[i]); pages.push(await ocrCanvas(c)); c.width = c.height = 1;
+  }
+  // pages are photographed from different distances: same width, same text size
+  const W = 1000; pages.forEach(p => { const k = W / p.w; p.lines.forEach(l => { l.x *= k; l.y *= k; l.w *= k; l.size *= k; }); p.w = W; p.h *= k; });
+  const b = K.pagesToText(pages); return b.text;
 }
 
 async function recognise(blobs){
+  if(canOcr()) return readPhotos(blobs);
   if(!sample || !sampleImages){
     throw new Error("Texterkennung aus Bildern geht nur, wenn die App in claude.ai geöffnet ist");
   }
@@ -1251,15 +1539,23 @@ async function recognise(blobs){
   return all.join("\n\n");
 }
 
-async function ocrImages(images, title){
+async function ocrImages(images, title, append){
   try{
-    const text = await recognise(images);
-    if(text.trim()){ newDoc(title || "Foto vom " + new Date().toLocaleDateString("de-DE"), text); showStatus("Text erkannt. Tippe auf Abspielen."); }
-    else showStatus("Auf dem Foto wurde kein Text erkannt. Versuche es mit mehr Licht und gerader Aufnahme.", true);
+    const text = (await recognise(images) || "").trim();
+    if(!text){ showStatus("Auf dem Foto wurde kein Text erkannt. Versuche es mit mehr Licht und gerader Aufnahme.", true); return; }
+    if(append && append === cur){ await appendText(text); showStatus("Seite angefügt."); return; }
+    const saved = await newDoc(title || "Foto vom " + new Date().toLocaleDateString("de-DE"), text, {photo: true}); if(saved) showStatus("Text erkannt. Tippe auf Abspielen." + (canOcr() ? " Mit „+ Seite fotografieren“ kommt die nächste Seite dazu." : ""));
   }catch(e){
     const m = {not_granted:"Du hast die Texterkennung nicht erlaubt. Tippe erneut auf Kamera, um sie zu erlauben.", rate_limited:"Gerade zu viele Anfragen. Warte einen Moment und versuche es erneut.", image_rejected:"Dieses Bild konnte nicht gelesen werden. Versuche ein JPG- oder PNG-Foto.", images_unavailable:"Bilder können hier nicht gelesen werden. Öffne die App in claude.ai.", cancelled:"Texterkennung abgebrochen."}[e && e.code];
     showStatus(m || ("Texterkennung fehlgeschlagen: " + (e && e.message || e)), true);
   }
+}
+async function appendText(t){
+  const was = idx, going = playing; if(going) pause();
+  const old = (cur.text || "").trimEnd(), run = old && !/[.!?…:]["“”»«)]?$/.test(old);          // a sentence that runs on over the page
+  cur.text = old + (!old ? "" : run ? (/\p{L}-$/u.test(old) && /^\p{Ll}/u.test(t) ? "" : " ") : "\n\n") + t;
+  if(run && /\p{L}-$/u.test(old) && /^\p{Ll}/u.test(t)) cur.text = old.slice(0, -1) + t;
+  delete cur.chapters; cur.updated = Date.now(); an = null; idx = was; render(); await putText(cur); saveDocs(true); if(going) play(was);
 }
 
 // ---------- library ----------
@@ -1267,31 +1563,31 @@ function renderLib(){
   const ul = $("libList"); ul.textContent = "";
   const q = ($("libSearch").value || "").trim().toLowerCase();
   $("libCount").textContent = docs.length;
-  docs.slice().sort((a,b) => b.updated - a.updated).filter(d => !q || ((d.title || "") + " " + (d.text || "").slice(0, 5000)).toLowerCase().includes(q)).forEach(d => {
+  docs.slice().sort((a,b) => b.updated - a.updated).filter(d => !q || ((d.title || "") + " " + (d.prev || "") + " " + (d.book ? d.book.label : "")).toLowerCase().includes(q)).forEach(d => {
     const li = document.createElement("li"); if(d.id === cur.id) li.className = "cur";
     // a tiny page preview drawn from the text itself
     const th = document.createElement("div"); th.className = "thumb"; th.setAttribute("aria-hidden", "true");
-    const body = (d.text || "").trim();
+    const body = (d.prev || "").trim(), len = d.len || 0;
     if(body){ th.append(Object.assign(document.createElement("b"), {textContent: d.title || ""}), Object.assign(document.createElement("p"), {textContent: body.slice(0, 320)})); }
     else { th.classList.add("empty"); th.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></svg>'; }
     th.onclick = () => open();
     const t = document.createElement("div"); t.className = "t"; t.tabIndex = 0; t.setAttribute("role","button");
     const b = document.createElement("b"); b.textContent = d.title || "Ohne Titel";
     const s = document.createElement("span");
-    const kb = new Blob([d.text || ""]).size / 1024;
-    const sentences = Math.max(1, (body.match(/[.!?…]+["“”»«)]*(\s|$)/g) || []).length);
+    const kb = d.kb || 0;
+    const sentences = Math.max(1, d.n || Math.round(len / 90));
     const done = clamp((d.pos || 0) / sentences, 0, 1);
-    const mins = Math.max(1, Math.round(body.length / (14.5 * settings.rate) / 60 * (1 - done)));
+    const mins = Math.max(1, Math.round(len / (14.5 * settings.rate) / 60 * (1 - done)));
     s.append((kb < 1000 ? kb.toFixed(kb < 10 ? 1 : 0).replace(".", ",") + " KB" : (kb/1024).toFixed(1).replace(".", ",") + " MB") + " · " + new Date(d.updated).toLocaleDateString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric"}));
-    if(body) s.append(" · ", Object.assign(document.createElement("em"), {textContent: (done > 0 ? "noch " : "") + mins + " Min."}));
+    if(body) s.append(" · ", Object.assign(document.createElement("em"), {textContent: (done > 0 ? "noch " : "") + (mins < 90 ? mins + " Min." : Math.round(mins / 60) + " Std.")}), d.book ? " · " + d.book.label : "");
     const lp = document.createElement("i"); lp.className = "lp"; const lpi = document.createElement("i"); lpi.style.width = (done * 100) + "%"; lp.append(lpi);
     t.append(b, s); if(done > 0) t.append(lp);
-    const open = () => { pause(); cur = d; idx = d.pos || 0; saveDocs(); render(); renderLib(); $("libPanel").hidden = true; mark("force"); };
+    const open = () => { $("libPanel").hidden = true; openDoc(d); };
     t.onclick = open; t.onkeydown = e => { if(e.key === "Enter") open(); };
     const del = document.createElement("button"); del.className = "iconbtn"; del.setAttribute("aria-label", "Löschen: " + d.title);
     del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg>';
     del.onclick = () => {
-      if(del.dataset.confirm){ docs = docs.filter(x => x !== d); if(!docs.length) docs = [Object.assign({}, SAMPLE, {updated: Date.now()})]; if(cur === d){ pause(); cur = docs[0]; idx = cur.pos || 0; render(); } saveDocs(); renderLib(); }
+      if(del.dataset.confirm){ const was = cur === d; if(was) pause(); docs = docs.filter(x => x !== d); Store.del(d.id).catch(() => {}); if(!docs.length){ const x = Object.assign({}, SAMPLE, {updated: Date.now(), sv: 2}); docs = [x]; putText(x); } if(was) openDoc(docs[0], true); else { saveDocs(true); renderLib(); } }
       else { del.dataset.confirm = "1"; del.style.color = "#c0563a"; del.title = "Nochmal tippen zum Löschen"; setTimeout(() => { delete del.dataset.confirm; del.style.color = ""; }, 3000); }
     };
     li.append(th, t, del); ul.append(li);
@@ -1362,9 +1658,11 @@ function syncSettingsUI(){
 }
 
 // ---------- events ----------
-$("btnCam").onclick = () => { $("camIn").value = ""; $("camIn").click(); };
 $("btnFile").onclick = () => { $("fileIn").value = ""; $("fileIn").click(); };
-$("camIn").onchange = e => { const f = e.target.files; if(f && f.length) ocrImages(Array.from(f), "Foto vom " + new Date().toLocaleDateString("de-DE", {day:"numeric", month:"long"})); };
+let addTo = null;
+$("btnCam").onclick = () => { addTo = null; $("camIn").value = ""; $("camIn").click(); };
+$("btnPage").onclick = () => { addTo = cur; $("camIn").value = ""; $("camIn").click(); };
+$("camIn").onchange = e => { const f = e.target.files; if(f && f.length) working(() => ocrImages(Array.from(f), "Foto vom " + new Date().toLocaleDateString("de-DE", {day:"numeric", month:"long"}), addTo)); };
 $("fileIn").onchange = e => readFiles(e.target.files);
 $("btnPaste").onclick = () => { newDoc("Neuer Text", ""); setEdit(true); };
 $("btnNew").onclick = () => { $("libPanel").hidden = true; newDoc("Neuer Text", ""); setEdit(true); };
@@ -1387,7 +1685,7 @@ function setEdit(on){
   if(on){ pause(); $("editor").value = cur.text || ""; }
   else {
     const t = $("editor").value;
-    if(t !== cur.text){ if(analysing) analysing.abort(); cur.text = t; cur.updated = Date.now(); idx = 0; if(!cur.title || cur.title === "Neuer Text") cur.title = t.trim().split(/\s+/).slice(0,6).join(" ") || "Neuer Text"; saveDocs(); }
+    if(t !== cur.text){ if(analysing) analysing.abort(); cur.text = t; delete cur.chapters; delete cur.lang; delete cur.lost; an = null; cur.updated = Date.now(); idx = 0; if(!cur.title || cur.title === "Neuer Text") cur.title = t.trim().split(/\s+/).slice(0,6).join(" ") || "Neuer Text"; putText(cur).then(() => { saveDocs(true); renderLib(); }); }
     render();
   }
   $("editor").hidden = !on; $("reader").hidden = on;
@@ -1431,7 +1729,7 @@ function voiceAvatar(name, g){
 }
 let vFilter = "all";
 function renderVoiceSheet(){
-  const g = settings.gender, list = $("vList"); list.textContent = "";
+  const g = G(), list = $("vList"); list.textContent = "";
   $("sgF").setAttribute("aria-pressed", g === "f"); $("sgM").setAttribute("aria-pressed", g === "m");
   const favs = settings.favVoices || [];
   // collections: favourites and one per genre
@@ -1441,9 +1739,9 @@ function renderVoiceSheet(){
     b.onclick = () => { vFilter = k; renderVoiceSheet(); }; cols.append(b);
   });
   const q = ($("vSearch").value || "").trim().toLowerCase();
-  const chosen = settings.autoCast ? null : settings[vKey(g)];
+  const chosen = cur.pick && cur.pick[g] || (settings.autoCast ? null : settings[vKey(g)]);
   if(vFilter === "all" && !q){
-    const r = document.createElement("div"); r.className = "vrow"; r.setAttribute("role", "radio"); r.setAttribute("aria-checked", settings.autoCast); r.tabIndex = 0;
+    const r = document.createElement("div"); r.className = "vrow"; r.setAttribute("role", "radio"); r.setAttribute("aria-checked", !chosen); r.tabIndex = 0;
     const t = document.createElement("div"); t.className = "t";
     t.append(Object.assign(document.createElement("b"), {textContent: "✦ Automatisch passend zum Text"}), Object.assign(document.createElement("small"), {textContent: "Jetzt: " + narratorVoice(g) + " · " + (VOICE_TITLES[narratorVoice(g)] || "") + " · für " + (STYLES[activeStyle()] || STYLES.narr).label}));
     r.append(t); r.onclick = () => pickVoice(""); r.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pickVoice(""); } };
@@ -1469,17 +1767,21 @@ function renderVoiceSheet(){
     t.append(pills);
     const act = document.createElement("div"); act.className = "vact";
     const fav = document.createElement("button"); fav.type = "button"; fav.className = "heart"; fav.setAttribute("aria-pressed", favs.includes(name)); fav.setAttribute("aria-label", name + " als Lieblingsstimme"); fav.textContent = favs.includes(name) ? "♥" : "♡";
-    fav.onclick = () => { const f = settings.favVoices = (settings.favVoices || []).filter(x => x !== name); if(!favs.includes(name)) f.push(name); saveSettings(); renderVoiceSheet(); };
+    fav.onclick = () => { const f = settings.favVoices = (settings.favVoices || []).filter(x => x !== name); if(!favs.includes(name)) f.push(name); saveSettings(); castKey = ""; renderVoiceSheet(); fillVoiceSelect(); showDirection(); };
     const pv = document.createElement("button"); pv.type = "button"; pv.className = "pv"; pv.textContent = "▶"; pv.setAttribute("aria-label", name + " anhören"); pv.onclick = () => isNV() ? nvPreview(name, pv) : geminiPreview(name, pv);
     const use = document.createElement("button"); use.type = "button"; use.className = "use"; use.textContent = chosen === name ? "✓ Aktiv" : "Wählen"; use.onclick = () => pickVoice(name);
     act.append(fav, pv, use);
     c.append(av, t, act); list.append(c);
   });
 }
+// a voice picked by hand belongs to this book; with automatic choice switched off it is the voice for everything
+function choose(name){
+  if(name){ cur.pick = Object.assign({}, cur.pick, {[G()]: name}); if(!settings.autoCast) settings[vKey(G())] = name; }
+  else { delete cur.pick; settings.autoCast = true; $("autoCast").checked = true; }
+  castKey = ""; saveDocs();
+}
 function pickVoice(name){
-  if(name){ settings[vKey(settings.gender)] = name; settings.autoCast = false; }
-  else settings.autoCast = true;
-  $("autoCast").checked = settings.autoCast;
+  choose(name);
   saveSettings(); fillVoiceSelect(); renderVoiceSheet(); showDirection();
   if(playing) play(idx);
 }
@@ -1508,27 +1810,27 @@ $("bTheme").onclick = () => {
 function applyMini(){ document.body.classList.toggle("mini", !!settings.mini); $("bHide").textContent = settings.mini ? "⌃" : "⌄"; $("bHide").setAttribute("aria-label", settings.mini ? "Player vergrößern" : "Player verkleinern"); }
 $("bHide").onclick = () => { settings.mini = !settings.mini; saveSettings(); applyMini(); };
 applyTheme(); applyMini();
-$("sheetClose").onclick = closeVoiceSheet; $("sheetBg").onclick = closeVoiceSheet;
+$("sheetClose").onclick = closeVoiceSheet; $("chapClose").onclick = closeChapters; $("sheetBg").onclick = () => { closeVoiceSheet(); closeChapters(); };
 $("sgF").onclick = () => { setGender("f"); renderVoiceSheet(); };
 $("sgM").onclick = () => { setGender("m"); renderVoiceSheet(); };
-function setGender(g){ settings.gender = g; const dd = validDir(); if(dd){ dd.castDone = true; saveDocs(); } saveSettings(); fillVoiceSelect(); if(playing) play(idx); }
-$("gF").onclick = () => { if(settings.gender === "f" && aiVoices()) openVoiceSheet(); else setGender("f"); };
+function setGender(g){ settings.gender = g; cur.g = g; cur.castDone = true; const dd = validDir(); if(dd){ dd.castDone = true; saveDocs(); } saveSettings(); fillVoiceSelect(); showDirection(); if(playing) play(idx); }
+$("gF").onclick = () => { if(G() === "f" && aiVoices()) openVoiceSheet(); else setGender("f"); };
 $("moods").addEventListener("click", e => {
   const b = e.target.closest(".mood"); if(!b) return;
-  settings.style = b.dataset.style; saveSettings(); updateVoiceLine();
+  if(b.dataset.style === "auto") delete cur.style; else cur.style = b.dataset.style; saveDocs(); fillVoiceSelect();
   document.querySelectorAll(".s").forEach(el => { el.dataset.m = getDir(+el.dataset.i).mood; });
   showDirection();
-  if(settings.style === "auto") analyse();
+  if(STYLE() === "auto" && validDir()) analyse();
   if(playing) play(idx);
 });
-$("gM").onclick = () => { if(settings.gender === "m" && aiVoices()) openVoiceSheet(); else setGender("m"); };
+$("gM").onclick = () => { if(G() === "m" && aiVoices()) openVoiceSheet(); else setGender("m"); };
 $("engine").onchange = () => { settings.engine = $("engine").value; settings.engineSet = true; saveSettings(); syncSettingsUI(); if(playing) play(idx); };
 $("lang").onchange = () => { settings.lang = $("lang").value; saveSettings(); fillVoiceSelect(); render(); if(playing) play(idx); };
 $("voice").onchange = () => {
   const v = $("voice").value;
-  if(aiVoices()){ if(v){ settings[vKey(settings.gender)] = v; settings.autoCast = false; } else settings.autoCast = true; $("autoCast").checked = settings.autoCast; }
-  else if(settings.engine === "claude") settings[settings.gender === "f" ? "claudeF" : "claudeM"] = v;
-  else settings[settings.gender === "f" ? "voiceF" : "voiceM"] = v;
+  if(aiVoices()){ choose(v); showDirection(); }
+  else if(settings.engine === "claude") settings[G() === "f" ? "claudeF" : "claudeM"] = v;
+  else settings[G() === "f" ? "voiceF" : "voiceM"] = v;
   saveSettings(); updateVoiceLine(); if(playing) play(idx);
 };
 $("sizeIn").oninput = () => { settings.size = +$("sizeIn").value; saveSettings(); document.documentElement.style.setProperty("--read-size", settings.size + "rem"); };
@@ -1548,7 +1850,8 @@ document.addEventListener("keydown", e => {
   if(e.key === "ArrowRight") jump(1);
   if(e.key === "ArrowLeft") jump(-1);
 });
-document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && playing) requestWake(); });
+window.addEventListener("pagehide", () => flushDocs());
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") flushDocs(); if(document.visibilityState === "visible" && playing) requestWake(); });
 
 try{ $("geminiKey").value = geminiKey(); }catch(e){}
 $("geminiKey").onchange = () => {
@@ -1562,7 +1865,11 @@ $("btnPreview").onclick = () => geminiPreview();
 $("btnNvPreview").onclick = () => nvPreview(narratorVoice(), $("btnNvPreview"));
 $("btnNvLoad").onclick = () => { const st = nvStatus(); if(st.state === "ready"){ if($("btnNvLoad").dataset.confirm){ LeselichtNative.nvDelete(); delete $("btnNvLoad").dataset.confirm; } else { $("btnNvLoad").dataset.confirm = "1"; $("btnNvLoad").textContent = "Nochmal tippen zum Löschen"; setTimeout(() => { delete $("btnNvLoad").dataset.confirm; nvUi(); }, 3000); } } else LeselichtNative.nvDownload(); };
 $("autoCast").checked = settings.autoCast !== false;
-$("autoCast").onchange = () => { settings.autoCast = $("autoCast").checked; saveSettings(); if(settings.autoCast) applyCast(true); fillVoiceSelect(); showDirection(); };
+$("figures").checked = settings.figures !== false;
+$("figures").onchange = () => { settings.figures = $("figures").checked; saveSettings(); showDirection(); if(playing) play(idx); };
+$("dict").value = settings.dict || "";
+$("dict").onchange = () => { settings.dict = $("dict").value; saveSettings(); if(playing) play(idx); };
+$("autoCast").onchange = () => { settings.autoCast = $("autoCast").checked; castKey = ""; saveSettings(); if(settings.autoCast) applyCast(true); fillVoiceSelect(); showDirection(); };
 
 // ---------- Android app ----------
 if(window.LeselichtNative){
@@ -1570,13 +1877,22 @@ if(window.LeselichtNative){
   try{ $("apiKey").value = localStorage.getItem("leselicht.apikey") || ""; }catch(e){}
   $("apiKey").onchange = () => { try{ localStorage.setItem("leselicht.apikey", $("apiKey").value.trim()); }catch(e){} showDirection(); };
   $("btnTtsSettings").onclick = () => { try{ LeselichtNative.openTtsSettings(); }catch(e){} };
-  window.__leselichtImport = (title, text) => { newDoc(text.trim().split(/\s+/).slice(0,6).join(" ") || title, text.trim()); };
+  window.__leselichtImport = (title, text) => { if(!ready){ setTimeout(() => window.__leselichtImport(title, text), 300); return; } newDoc(text.trim().split(/\s+/).slice(0,6).join(" ") || title, text.trim()); };
 }
 
 // ---------- start ----------
 if(NV && !settings.nvMigrated){ settings.nvMigrated = true; if(settings.engine === "device" || !settings.engineSet){ settings.engine = "natural"; } saveSettings(); }
 if(!NV && settings.engine === "natural"){ settings.engine = "device"; }
-render(); syncSettingsUI(); renderLib();
+// 1.2 kept everything in localStorage. Move each text into its own file, check it, and only then shrink the old list.
+async function start(){
+  if(!settings.v13){ settings.v13 = true; if(settings.lang === "de-DE") settings.lang = "auto"; settings.style = "auto"; }
+  for(const d of docs){ if(typeof d.text === "string"){ await putText(d); delete d.dir; } }
+  docs = docs.filter(d => d && d.id);
+  ready = true; flushDocs(); saveSettings();
+  await loadText(cur); idx = cur.pos || 0; trimMemory();
+  render(); syncSettingsUI(); renderLib(); saveDocs();
+}
+syncSettingsUI(); start();
 
 if(window.claude && claude.use){
   claude.use("tts").then(t => {

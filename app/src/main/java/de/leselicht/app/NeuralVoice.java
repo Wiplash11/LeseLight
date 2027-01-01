@@ -241,6 +241,12 @@ public class NeuralVoice {
         volatile boolean stopped = false;
         volatile int playing = 0;
         AudioTrack track;
+        /** seconds of speech that are ready but not yet started */
+        double ahead(int upTo) {
+            double sec = 0;
+            for (int k = playing + 1; k < upTo && k < items.size(); k++) { float[] a = items.get(k).audio; if (a != null) sec += a.length / (double) items.get(k).rate; }
+            return sec;
+        }
     }
 
     private static List<Item> parse(String json) {
@@ -300,13 +306,55 @@ public class NeuralVoice {
 
     boolean isPlaying() { Session s = session; return s != null && !s.stopped; }
 
+    private volatile int slow = 0;
+
+    /**
+     * Every recording comes with about half a second of silence at each end, and the voices differ in loudness.
+     * Cut the silence down to a natural edge and bring all voices to the same level, so passages join smoothly.
+     */
+    static float[] polish(float[] a, int rate) {
+        int win = Math.max(1, rate / 100), n = a.length / win;
+        if (n < 8) return a;
+        float[] e = new float[n];
+        float max = 0;
+        for (int i = 0; i < n; i++) {
+            double q = 0;
+            for (int k = i * win; k < (i + 1) * win; k++) q += a[k] * (double) a[k];
+            e[i] = (float) Math.sqrt(q / win);
+            if (e[i] > max) max = e[i];
+        }
+        if (max < 1e-4f) return a;
+        float th = Math.max(0.0015f, max * 0.02f);
+        int first = 0, last = n - 1;
+        while (first < last && e[first] < th) first++;
+        while (last > first && e[last] < th) last--;
+        int from = Math.max(0, (first - 4) * win), to = Math.min(a.length, (last + 9) * win);
+        double q = 0;
+        int c = 0;
+        float peak = 0;
+        for (int i = first; i <= last; i++) if (e[i] > max * 0.1f) { q += e[i] * (double) e[i]; c++; }
+        for (int i = from; i < to; i++) { float v = Math.abs(a[i]); if (v > peak) peak = v; }
+        float gain = c == 0 ? 1f : (float) (0.085 / Math.sqrt(q / c));
+        gain = Math.max(0.7f, Math.min(1.6f, gain));
+        if (peak * gain > 0.96f) gain = 0.96f / peak;
+        float[] out = new float[to - from];
+        int fade = Math.min(out.length / 2, rate / 125);
+        for (int i = 0; i < out.length; i++) {
+            float g = gain;
+            if (i < fade) g *= i / (float) fade;
+            if (out.length - 1 - i < fade) g *= (out.length - 1 - i) / (float) fade;
+            out[i] = a[from + i] * g;
+        }
+        return out;
+    }
+
     private void synthLoop(Session s) {
         int i = 0;
         while (true) {
             Item it;
             synchronized (s) {
-                // stay at most two passages ahead of what is being heard
-                while (!s.stopped && (i >= s.items.size() || i > s.playing + 2)) {
+                // keep a good stretch of speech ready (short lines of dialogue need more passages), but not the whole book
+                while (!s.stopped && (i >= s.items.size() || (i > s.playing + 2 && s.ahead(i) > 40))) {
                     try { s.wait(300); } catch (InterruptedException e) { return; }
                 }
                 if (s.stopped) return;
@@ -314,8 +362,14 @@ public class NeuralVoice {
             }
             try {
                 int[] rate = new int[]{44100};
+                long t0 = System.nanoTime();
+                if (slow > 0) it.steps = Math.max(3, it.steps - slow);
                 float[] a = synth(it, rate);
                 if (a == null || a.length == 0) throw new Exception("leere Aufnahme");
+                double took = (System.nanoTime() - t0) / 1e9, sec = a.length / (double) rate[0];
+                // an older phone that can hardly keep up gets fewer refinement steps instead of gaps
+                if (sec > 2) { if (took > sec * 0.85 && slow < 3) slow++; else if (took < sec * 0.35 && slow > 0) slow--; }
+                a = polish(a, rate[0]);
                 it.rate = rate[0];
                 it.audio = a;
             } catch (Throwable e) {
@@ -330,24 +384,35 @@ public class NeuralVoice {
     private void playLoop(Session s) {
         AudioTrack track = null;
         int trackRate = 0;
+        long written = 0;
         try {
             for (int i = 0; ; i++) {
                 Item it;
+                boolean done = false;
                 synchronized (s) {
                     if (s.stopped) return;
-                    if (i >= s.items.size()) { emit("done", null); return; }
-                    it = s.items.get(i);
-                    s.playing = i;
-                    s.notifyAll();
-                    while (!s.stopped && it.audio == null && it.fail == null) {
-                        try { s.wait(200); } catch (InterruptedException e) { return; }
+                    if (i >= s.items.size()) { done = true; it = null; }
+                    else {
+                        it = s.items.get(i);
+                        s.playing = i;
+                        s.notifyAll();
+                        while (!s.stopped && it.audio == null && it.fail == null) {
+                            try { s.wait(200); } catch (InterruptedException e) { return; }
+                        }
                     }
                 }
                 if (s.stopped) return;
+                if (done) {
+                    // let the last words finish before the track is closed
+                    while (!s.stopped && track != null && head(track) < written - trackRate / 50) { try { Thread.sleep(40); } catch (InterruptedException e) { return; } }
+                    if (!s.stopped) emit("done", null);
+                    return;
+                }
                 if (it.fail != null) { emit("err", it.id, "msg", it.fail); return; }
                 if (track == null || trackRate != it.rate) {
                     if (track != null) track.release();
                     trackRate = it.rate;
+                    written = 0;
                     int min = AudioTrack.getMinBufferSize(trackRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT);
                     track = new AudioTrack.Builder()
                             .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
@@ -359,36 +424,37 @@ public class NeuralVoice {
                     track.play();
                 }
                 float[] a = it.audio;
-                // a short silence between passages, shorter than a human breath pause at paragraph ends
-                int padFrames = (int) ((long) it.pauseMs * trackRate / 1000);
-                long startHead = track.getPlaybackHeadPosition() & 0xffffffffL;
-                emit("start", it.id, "dur", a.length / (double) trackRate);
-                int off = 0, block = 2048;
+                int padFrames = (int) ((long) Math.min(it.pauseMs, 3000) * trackRate / 1000);
+                long start = written;
+                boolean started = false;
+                // sound first, then the pause, written straight on so nothing ever clicks or drops out
+                float[] pad = new float[padFrames];
                 long lastProg = 0;
-                while (off < a.length && !s.stopped) {
-                    int n = Math.min(block, a.length - off);
-                    int w = track.write(a, off, n, AudioTrack.WRITE_BLOCKING);
-                    if (w <= 0) break;
-                    off += w;
-                    long now = System.currentTimeMillis();
-                    if (now - lastProg > 200) {
-                        lastProg = now;
-                        long played = (track.getPlaybackHeadPosition() & 0xffffffffL) - startHead;
-                        emit("prog", it.id, "f", Math.max(0, Math.min(1.0, played / (double) a.length)));
+                for (int part = 0; part < 2; part++) {
+                    float[] src = part == 0 ? a : pad;
+                    int off = 0;
+                    while (off < src.length && !s.stopped) {
+                        int w = track.write(src, off, Math.min(2048, src.length - off), AudioTrack.WRITE_BLOCKING);
+                        if (w <= 0) break;
+                        off += w;
+                        written += w;
+                        long played = head(track) - start;
+                        if (!started && played >= 0) { started = true; emit("start", it.id, "dur", a.length / (double) trackRate); }
+                        long now = System.currentTimeMillis();
+                        if (started && now - lastProg > 200) { lastProg = now; emit("prog", it.id, "f", Math.max(0, Math.min(1.0, played / (double) a.length))); }
                     }
                 }
-                // wait until the passage has actually been heard
+                // stay with this passage until it has nearly been heard; the rest of the buffer bridges to the next one
+                int lead = Math.min(trackRate / 5, padFrames + trackRate / 20);
                 while (!s.stopped) {
-                    long played = (track.getPlaybackHeadPosition() & 0xffffffffL) - startHead;
-                    if (played >= a.length - trackRate / 50) break;
-                    emit("prog", it.id, "f", Math.max(0, Math.min(1.0, played / (double) a.length)));
-                    try { Thread.sleep(150); } catch (InterruptedException e) { return; }
+                    long h = head(track), played = h - start;
+                    if (!started && played >= 0) { started = true; emit("start", it.id, "dur", a.length / (double) trackRate); }
+                    if (h >= written - lead) break;
+                    if (started) emit("prog", it.id, "f", Math.max(0, Math.min(1.0, played / (double) a.length)));
+                    try { Thread.sleep(60); } catch (InterruptedException e) { return; }
                 }
                 if (s.stopped) return;
-                if (padFrames > 0) {
-                    float[] sil = new float[Math.min(padFrames, trackRate * 2)];
-                    track.write(sil, 0, sil.length, AudioTrack.WRITE_BLOCKING);
-                }
+                if (!started) emit("start", it.id, "dur", a.length / (double) trackRate);
                 emit("end", it.id);
                 it.audio = null;
             }
@@ -398,4 +464,6 @@ public class NeuralVoice {
             if (track != null) { try { track.pause(); track.flush(); track.release(); } catch (Exception ignored) { } }
         }
     }
+
+    private static long head(AudioTrack t) { return t.getPlaybackHeadPosition() & 0xffffffffL; }
 }
