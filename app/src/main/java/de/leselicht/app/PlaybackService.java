@@ -5,8 +5,10 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
@@ -37,6 +39,13 @@ public class PlaybackService extends Service {
     private AudioManager audio;
     private AudioFocusRequest focus;
     private boolean playing = false;
+    /** a phone call or another app interrupted the reading; it goes on by itself afterwards */
+    private boolean resume = false;
+    private boolean listening = false;
+    /** headphones were pulled out or switched off: never go on through the loudspeaker */
+    private final BroadcastReceiver noisy = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(i.getAction())) { resume = false; send("pause"); } }
+    };
     private String title = "LeseLight";
 
     static void update(Context ctx, boolean playing, String title) {
@@ -47,7 +56,10 @@ public class PlaybackService extends Service {
         } catch (Exception ignored) { }
     }
 
-    static void end(Context ctx) { ctx.stopService(new Intent(ctx, PlaybackService.class)); }
+    static void end(Context ctx) {
+        ctx.stopService(new Intent(ctx, PlaybackService.class));
+        ctx.getSystemService(NotificationManager.class).cancel(1);
+    }
 
     @Override
     public void onCreate() {
@@ -60,8 +72,8 @@ public class PlaybackService extends Service {
         session = new MediaSession(this, "LeseLight");
         session.setCallback(new MediaSession.Callback() {
             @Override public void onPlay() { send("play"); }
-            @Override public void onPause() { send("pause"); }
-            @Override public void onStop() { send("pause"); }
+            @Override public void onPause() { resume = false; send("pause"); }
+            @Override public void onStop() { resume = false; send("pause"); }
             @Override public void onSkipToNext() { send("next"); }
             @Override public void onSkipToPrevious() { send("prev"); }
         });
@@ -80,7 +92,10 @@ public class PlaybackService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_CMD.equals(action)) {
-            send(intent.getStringExtra("cmd"));
+            String c = intent.getStringExtra("cmd");
+            if ("pause".equals(c)) resume = false;
+            if (commands != null) send(c);
+            else { getSystemService(NotificationManager.class).cancel(1); stopSelf(); }   // the app itself is gone
             return START_NOT_STICKY;
         }
         if (ACTION_UPDATE.equals(action)) {
@@ -92,11 +107,18 @@ public class PlaybackService extends Service {
         if (playing) {
             if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(1, n);
-            if (!wake.isHeld()) wake.acquire(6 * 60 * 60 * 1000L);
+            wake.acquire(6 * 60 * 60 * 1000L);
+            resume = false;
             requestFocus();
+            listen(true);
         } else {
             getSystemService(NotificationManager.class).notify(1, n);
-            stopForeground(STOP_FOREGROUND_DETACH);
+            // while a call interrupts, stay in the foreground: Android would not let the reading start again otherwise
+            if (!resume) {
+                stopForeground(STOP_FOREGROUND_DETACH);
+                if (focus != null) audio.abandonAudioFocusRequest(focus);   // music that was playing before may go on
+            }
+            listen(false);
             if (wake.isHeld()) wake.release();
         }
         session.setPlaybackState(new PlaybackState.Builder()
@@ -116,11 +138,25 @@ public class PlaybackService extends Service {
             focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                     .setOnAudioFocusChangeListener(change -> {
-                        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) send("pause");
+                        if (change == AudioManager.AUDIOFOCUS_LOSS) {
+                            boolean waiting = resume;
+                            resume = false;
+                            send("pause");
+                            if (waiting && !playing) stopForeground(STOP_FOREGROUND_DETACH);
+                        }
+                        else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { if (playing) resume = true; send("pause"); }
+                        else if (change == AudioManager.AUDIOFOCUS_GAIN && resume) { resume = false; wake.acquire(15000); send("play"); }
                     })
                     .build();
         }
         audio.requestAudioFocus(focus);
+    }
+
+    private void listen(boolean on) {
+        if (on == listening) return;
+        listening = on;
+        if (on) registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+        else unregisterReceiver(noisy);
     }
 
     private PendingIntent cmd(String c, int code) {
@@ -151,6 +187,7 @@ public class PlaybackService extends Service {
 
     @Override
     public void onDestroy() {
+        listen(false);
         if (wake != null && wake.isHeld()) wake.release();
         if (focus != null) audio.abandonAudioFocusRequest(focus);
         if (session != null) session.release();

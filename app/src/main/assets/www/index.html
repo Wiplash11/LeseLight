@@ -54,7 +54,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{width:30px;height:30px;color:var(--accent)}
 .brand h1{margin:0;font-family:var(--f-read);font-weight:600;font-size:1.45rem;letter-spacing:-.01em}
-.brand small{display:block;color:var(--muted);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;margin-top:-2px}
+.brand small{display:block;color:var(--muted);font-size:.8rem;line-height:1.25}
 
 .sources{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .src{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);font:500 .84rem var(--f-ui);cursor:pointer}
@@ -260,7 +260,7 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
   <header>
     <div class="brand">
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9c4-2 8-2 12 1 4-3 8-3 12-1v15c-4-2-8-2-12 1-4-3-8-3-12-1z"/><path d="M16 10v15"/><path d="M22 4.5c1.2 1 1.2 2.6 0 3.6M25 3c2.2 2 2.2 5 0 7"/></svg>
-      <div><h1>LeseLight</h1><small>Dein Vorleser für Texte</small></div>
+      <div><h1>LeseLight</h1><small>Lesen war gestern. Heute hörst du.</small></div>
     </div>
     <button class="iconbtn" id="btnSettings" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </header>
@@ -1009,6 +1009,7 @@ function setPlaying(p){
   $("bPlay").setAttribute("aria-label", p ? "Pause" : "Vorlesen");
   document.body.classList.toggle("reading", p);
   if(p) requestWake(); else releaseWake();
+  if(!p) ambientStop(); else if(settings.ambient !== "off" && !amb) ambientStart();   // the background sound belongs to the reading, also when a call or the headphones stop it
   mark(p);
   if(window.LeselichtNative && LeselichtNative.mediaState){ try{ LeselichtNative.mediaState(p, cur.title || "LeseLight"); }catch(e){} }
 }
@@ -1358,9 +1359,10 @@ window.__leselichtNv = ev => {
     return;
   }
   const [tok, k] = String(ev.id || "").split(":");
-  if(ev.t === "err" && !ev.id && nvToken === token && playing && isNV()){ fallbackToDevice(ev.msg); return; }
+  if(ev.t === "err" && !ev.id && nvToken === token && playing && isNV()){ if(ev.msg === "not_ready" || !nvAgain()) fallbackToDevice(ev.msg); return; }
   if(+tok !== nvToken || nvToken !== token) return;
   const c = nvChunks[+k]; if(!c) return;
+  if(ev.t === "err" && nvAgain()) return;
   if(ev.t === "start"){ clearTimeout(nvChunks.slow); if(/Stimme bereitet/.test($("statusText").textContent)) showStatus(""); idx = c.from; mark(true); if(!nvAll && nvChunks.length - +k < 12){ const m = nvMore(8); if(m.length) LeselichtNative.nvAdd(JSON.stringify(m)); } }
   else if(ev.t === "prog"){
     const lens = c.lens, total = lens.reduce((x, y) => x + y, 0), f = ev.f * total;
@@ -1370,6 +1372,12 @@ window.__leselichtNv = ev => {
   else if(ev.t === "end"){ if(nvAll && +k === nvChunks.length - 1){ idx = c.to; finish(); } else idx = Math.min(c.to + 1, segs.length - 1); }
   else if(ev.t === "err") fallbackToDevice(ev.msg);
 };
+// one hiccup (a passage failed, the headphones changed) is no reason to switch to another voice: start again at this sentence first
+let nvTried = {t: 0, i: -1};
+function nvAgain(){
+  if(!playing || (nvTried.i === idx || Date.now() - nvTried.t < 8000)) return false;
+  nvTried = {t: Date.now(), i: idx}; play(idx); return true;
+}
 function fallbackToDevice(msg){
   if(!playing) return;
   try{ LeselichtNative.nvStop(); }catch(e){}
@@ -1377,6 +1385,13 @@ function fallbackToDevice(msg){
   nvToken = -1; playDevice(token);
 }
 // notification, lock screen and headset buttons
+// the phone's back button: closes what is open; false means nothing was open
+window.__leselichtBack = () => {
+  if(document.querySelector(".sheet:not([hidden])")){ closeSheets(); return true; }
+  for(const id of ["setPanel", "libPanel"]) if(!$(id).hidden){ $(id).hidden = true; return true; }
+  if(!$("editor").hidden){ $("btnEdit").click(); return true; }
+  return false;
+};
 window.__leselichtMedia = cmd => {
   if(cmd === "play"){ if(!playing) play(); }
   else if(cmd === "pause"){ if(playing) pause(); }
@@ -1842,7 +1857,7 @@ $("btnEdit").onclick = () => setEdit(!editing);
 $("docTitle").onchange = () => { cur.title = $("docTitle").value.trim() || "Ohne Titel"; cur.updated = Date.now(); saveDocs(); };
 
 $("reader").addEventListener("click", e => { const s = e.target.closest(".s"); if(s) play(+s.dataset.i); });
-$("bPlay").onclick = () => { if(editing){ setEdit.quiet = true; setEdit(false); setEdit.quiet = false; } if(playing) pause(); else play(); if(settings.ambient !== "off" && !amb) ambientStart(); };
+$("bPlay").onclick = () => { if(editing){ setEdit.quiet = true; setEdit(false); setEdit.quiet = false; } if(playing) pause(); else play(); };
 $("bPrev").onclick = () => jump(-1);
 $("bNext").onclick = () => jump(1);
 const RATES = [0.8, 0.9, 1, 1.1, 1.25, 1.4];
@@ -2029,7 +2044,7 @@ $("voice").onchange = () => {
   saveSettings(); updateVoiceLine(); if(playing) play(idx);
 };
 $("sizeIn").oninput = () => { settings.size = +$("sizeIn").value; saveSettings(); document.documentElement.style.setProperty("--read-size", settings.size + "rem"); };
-$("ambient").onchange = () => { settings.ambient = $("ambient").value; saveSettings(); ambientStart(); };
+$("ambient").onchange = () => { settings.ambient = $("ambient").value; saveSettings(); ambientStart(); clearTimeout(ambientStart.t); ambientStart.t = setTimeout(() => { if(!playing) ambientStop(); }, 6000); };
 $("ambVol").oninput = () => { settings.ambVol = +$("ambVol").value; saveSettings(); ambientVol(); };
 
 $("btnDl").onclick = async () => {

@@ -17,6 +17,7 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -58,6 +59,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        current = this;
+        clearOldPhotos();
         web = new WebView(this);
         setContentView(web);
 
@@ -73,7 +76,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "LeselichtNative");
         // keep the page working while the screen is off, so reading can go on
         web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
-        neural = new NeuralVoice(this, ev -> js("window.__leselichtNv && window.__leselichtNv(" + ev.toString() + ")"));
+        neural = NeuralVoice.get(this, ev -> js("window.__leselichtNv && window.__leselichtNv(" + ev.toString() + ")"));
         PlaybackService.commands = cmd -> js("window.__leselichtMedia && window.__leselichtMedia(" + JSONObject.quote(cmd) + ")");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -81,6 +84,23 @@ public class MainActivity extends Activity {
                 Uri u = request.getUrl();
                 if ("file".equals(u.getScheme())) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                return true;
+            }
+
+            /** Android may end the page to get memory back; load it again instead of crashing. Texts and position are saved. */
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view != web) return true;
+                neural.stop();
+                if (tts != null) tts.stop();
+                PlaybackService.end(MainActivity.this);
+                web = null;
+                setContentView(new android.view.View(MainActivity.this));
+                view.destroy();
+                long now = android.os.SystemClock.elapsedRealtime();
+                boolean again = lastGone > 0 && now - lastGone < 15000;
+                lastGone = now;
+                if (again) finish(); else recreate();
                 return true;
             }
 
@@ -118,9 +138,13 @@ public class MainActivity extends Activity {
             js("window.__leselichtVoices && window.__leselichtVoices()");
         });
 
-        handleIntent(getIntent());
+        // a shared text is taken once, not again after a restart or from the list of recent apps
+        if (savedInstanceState == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) handleIntent(getIntent());
         web.loadUrl("file:///android_asset/www/index.html");
     }
+
+    private static MainActivity current;
+    private static long lastGone = 0;
 
     @Override
     protected void onNewIntent(Intent intent) {
@@ -204,16 +228,25 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        if (web == null) { super.onBackPressed(); return; }
+        // first close what is open; on the main page go to the background, so reading continues
+        web.evaluateJavascript("!!(window.__leselichtBack && window.__leselichtBack())", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+    }
+
+    private void clearOldPhotos() {
+        File[] old = new File(getCacheDir(), "photos").listFiles();
+        if (old != null) for (File f : old) if (System.currentTimeMillis() - f.lastModified() > 24 * 60 * 60 * 1000L) f.delete();
     }
 
     @Override
     protected void onDestroy() {
         if (tts != null) { tts.stop(); tts.shutdown(); }
-        if (neural != null) neural.stop();
-        PlaybackService.commands = null;
-        PlaybackService.end(this);
+        if (current == this) {   // not when a newer window has already taken over
+            current = null;
+            if (neural != null) neural.stop();
+            PlaybackService.commands = null;
+            PlaybackService.end(this);
+        }
         if (web != null) web.destroy();
         super.onDestroy();
     }

@@ -22,6 +22,7 @@ import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -45,7 +46,7 @@ public class NeuralVoice {
     static final long MODEL_BYTES = 128774318L;
 
     private final Context ctx;
-    private final Listener listener;
+    private volatile Listener listener;
     private final File dir;
     private volatile String state;
     private volatile int progress = 0;
@@ -54,7 +55,15 @@ public class NeuralVoice {
     private final Object ttsLock = new Object();
     private Session session;
 
-    NeuralVoice(Context ctx, Listener listener) {
+    private static NeuralVoice only;
+
+    /** One for the whole app: a second one would load the voices twice and disturb a running download. */
+    static synchronized NeuralVoice get(Context ctx, Listener listener) {
+        if (only == null) only = new NeuralVoice(ctx, listener); else only.listener = listener;
+        return only;
+    }
+
+    private NeuralVoice(Context ctx, Listener listener) {
         this.ctx = ctx.getApplicationContext();
         this.listener = listener;
         this.dir = new File(this.ctx.getFilesDir(), "voices/" + MODEL);
@@ -81,8 +90,17 @@ public class NeuralVoice {
         emitStatus();
         new Thread(() -> {
             File tmp = new File(ctx.getCacheDir(), MODEL + ".tar.bz2");
+            boolean loaded = false;
             try {
-                fetch(tmp);
+                for (int go = 0; ; go++) {
+                    try { fetch(tmp); break; }
+                    catch (IOException e) {   // the connection broke: go on where it stopped
+                        if (go >= 4) throw new Exception("Verbindung unterbrochen. Beim nächsten Mal geht es an dieser Stelle weiter");
+                        Thread.sleep(2000L << go);
+                    }
+                }
+                loaded = true;
+                if (dir.getParentFile().getUsableSpace() < 180000000L && dir.getParentFile().exists()) throw new FullException();
                 state = "unpacking"; progress = 0; emitStatus();
                 File work = new File(dir.getParentFile(), MODEL + ".part");
                 deleteTree(work);
@@ -94,14 +112,19 @@ public class NeuralVoice {
                 if (!inner.renameTo(dir)) throw new Exception("Konnte Stimmen nicht speichern");
                 deleteTree(work);
                 new File(dir, ".ok").createNewFile();
+                tmp.delete();
                 state = "ready"; progress = 100;
             } catch (Exception e) {
                 state = "error"; error = String.valueOf(e.getMessage());
-            } finally {
-                tmp.delete();
+                // a half download stays and is continued next time, a damaged or finished one goes
+                if (loaded && !(e instanceof FullException)) tmp.delete();
             }
             emitStatus();
         }, "nv-download").start();
+    }
+
+    private static class FullException extends Exception {
+        FullException() { super("Zu wenig Speicherplatz. Bitte etwa 400 MB frei machen"); }
     }
 
     private void fetch(File out) throws Exception {
@@ -122,11 +145,19 @@ public class NeuralVoice {
             if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
             code = c.getResponseCode();
         }
+        if (code == 416) {   // nothing left to fetch, or the file does not fit: start clean unless it is complete
+            c.disconnect();
+            if (have == MODEL_BYTES) return;
+            out.delete();
+            throw new IOException("neu beginnen");
+        }
+        if (code >= 500) throw new IOException("Server " + code);
         if (code != 200 && code != 206) throw new Exception("Download fehlgeschlagen (" + code + ")");
         boolean append = code == 206;
         if (!append) have = 0;
         long total = have + Math.max(0, c.getContentLengthLong());
         if (total <= have) total = MODEL_BYTES;
+        if (out.getParentFile().getUsableSpace() < total - have + 20000000L) { c.disconnect(); throw new FullException(); }
         try (InputStream in = new BufferedInputStream(c.getInputStream()); OutputStream os = new FileOutputStream(out, append)) {
             byte[] buf = new byte[65536];
             int n; long done = have; int last = -1;
@@ -135,6 +166,7 @@ public class NeuralVoice {
                 int p = (int) (done * 100 / total);
                 if (p != last) { last = p; progress = p; emitStatus(); }
             }
+            if (done < total) throw new IOException("unvollständig");
         } finally { c.disconnect(); }
     }
 
@@ -209,8 +241,10 @@ public class NeuralVoice {
         return tts;
     }
 
-    private float[] synth(Item it, int[] rateOut) {
+    /** @return null when the reading was stopped while this passage waited for its turn */
+    private float[] synth(Session s, Item it, int[] rateOut) {
         synchronized (ttsLock) {
+            if (s.stopped) return null;
             OfflineTts t = engine();
             GenerationConfig g = new GenerationConfig();
             g.setSid(it.sid);
@@ -387,7 +421,8 @@ public class NeuralVoice {
                 int[] rate = new int[]{44100};
                 long t0 = System.nanoTime();
                 if (slow > 0) it.steps = Math.max(3, it.steps - slow);
-                float[] a = synth(it, rate);
+                float[] a = synth(s, it, rate);
+                if (s.stopped) return;
                 if (a == null || a.length == 0) throw new Exception("leere Aufnahme");
                 double took = (System.nanoTime() - t0) / 1e9, sec = a.length / (double) rate[0];
                 // an older phone that can hardly keep up gets fewer refinement steps instead of gaps

@@ -1,8 +1,10 @@
 # LeseLight für Android
 
+**Lesen war gestern. Heute hörst du.**
+
 Diese Android-App packt die Web-App `web/leselicht.html` in eine eigene App und fügt Handy-Funktionen hinzu.
 
-## Was die App kann (1.4)
+## Was die App kann (1.4.1)
 Alles in dieser Liste läuft **ohne Schlüssel** und direkt auf dem Gerät.
 
 - **Bücher verstehen:** Beim Öffnen liest `web/kern.js` Proben aus dem ganzen Text, erkennt Art (Roman, Krimi, Sachbuch, Kinderbuch …), Schreibstil, Erzählperspektive und Stimmung, und passt Stimmung und Pausen an.
@@ -15,7 +17,7 @@ Alles in dieser Liste läuft **ohne Schlüssel** und direkt auf dem Gerät.
 - **AGB und Datenschutz:** Entwurf in den Einstellungen, markierte Stellen sind offen.
 - **Natürliche Stimmen:** Supertonic 3 über sherpa-onnx. Das Stimmpaket (etwa 129 MB) wird beim ersten Vorlesen einmal geladen; bis dahin liest die Gerätestimme.
 - **Fotos und Scans:** Texterkennung mit ML Kit auf dem Gerät (`Ocr.java`), das Modell steckt in der APK.
-- **Weiterlesen bei ausgeschaltetem Display** mit Benachrichtigung und Kopfhörertasten.
+- **Weiterlesen bei ausgeschaltetem Display** mit Benachrichtigung und Kopfhörertasten. Nach einem Anruf liest die App von selbst weiter, beim Abziehen der Kopfhörer hält sie an.
 - Texte aus anderen Apps über „Teilen“ empfangen, Texte als .txt speichern.
 
 Freiwillig, mit eigenem Schlüssel: Gemini-Stimmen und KI-Regie über Claude oder Gemini.
