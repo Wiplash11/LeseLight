@@ -2,7 +2,7 @@
 
 Diese Android-App packt die Web-App `web/leselicht.html` in eine eigene App und fügt Handy-Funktionen hinzu.
 
-## Was die App kann (1.3)
+## Was die App kann (1.3.1)
 Alles in dieser Liste läuft **ohne Schlüssel** und direkt auf dem Gerät.
 
 - **Bücher verstehen:** Beim Öffnen liest `web/kern.js` Proben aus dem ganzen Text, erkennt Art (Roman, Krimi, Sachbuch, Kinderbuch …), Schreibstil, Erzählperspektive und Stimmung, wählt danach Stimme und Tempo und begründet das in einem Satz.

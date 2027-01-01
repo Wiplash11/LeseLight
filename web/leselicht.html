@@ -622,7 +622,7 @@ function applyDirection(){
   if(playing && settings.engine === "claude" && tts) play(idx);
 }
 const cap = t => t ? t[0].toUpperCase() + t.slice(1) : "", lowFirst = t => t ? t[0].toLowerCase() + t.slice(1) : "";
-const WHY = {calm:"Ruhig und weich, passend zu diesem Text", narr:"Natürlich und lebendig, gut für lange Strecken", fact:"Klar und gut verständlich, passend zu Sachtexten", action:"Mit etwas mehr Schwung, passend zur Handlung", tense:"Tief und gefasst, das trägt die Spannung", horror:"Tief und leise, passend zur unheimlichen Stimmung", drama:"Warm und ernst, passend zu den Gefühlen im Buch", romance:"Sanft und nah, passend zur Liebesgeschichte", epic:"Voll und tragend, wie am Lagerfeuer erzählt", rush:"Flott und wach", happy:"Hell und freundlich, passend zum heiteren Ton", sad:"Leise und behutsam", kids:"Hell und lebendig, gut für Kinder"};
+const WHY = {calm:"Ruhig und weich, passend zu diesem Text", narr:"Natürlich und lebendig, gut für lange Strecken", fact:"Klar und gut verständlich, passend zu Sachtexten", action:"Mit etwas mehr Schwung, passend zur Handlung", tense:"Ruhig und gefasst, das trägt die Spannung", horror:"Gedämpft und leise, passend zur unheimlichen Stimmung", drama:"Warm und ernst, passend zu den Gefühlen im Buch", romance:"Sanft und nah, passend zur Liebesgeschichte", epic:"Voll und tragend, wie am Lagerfeuer erzählt", rush:"Flott und wach", happy:"Hell und freundlich, passend zum heiteren Ton", sad:"Leise und behutsam", kids:"Hell und lebendig, gut für Kinder"};
 function whyVoice(b, d, voice){
   if(cur.pick && cur.pick[G()]) return "Diese Stimme hast du für dieses Buch gewählt.";
   if(!settings.autoCast) return "Diese Stimme hast du fest eingestellt.";
@@ -771,10 +771,18 @@ function mark(scroll){
 }
 
 // ---------- device voices ----------
-const FEMALE = /(female|weiblich|frau|anna|helena|petra|marlene|vicki|katja|hedda|amala|seraphina|louisa|sabine|steffi|ingrid|karin|elke|gisela|klara|leonie|tanja|maja|samantha|zira|jenny|aria|sara|emma|ava|allison|susan|victoria|karen|moira|tessa|fiona|serena|kate|libby|sonia|natasha|amelie|audrey|aurelie|marie|julie|denise|monica|paulina|elvira|alice|federica|elsa|isabella|luciana|joana|zuzana|google deutsch|google us english|google uk english female|sandy|shelley|grandma|flo|eddy-female|\bf\d?\b|-dea-|-deb-|#female)/i;
-const MALE = /(male\b|männlich|mann|markus|yannick|viktor|conrad|stefan|killian|hans|florian|ralf|bernd|jonas|kasper|kai|daniel|alex\b|fred|tom\b|aaron|arthur|oliver|guy|ryan|christopher|eric|david|mark\b|george|rishi|thomas|jacques|henri|paul\b|jorge|diego|luca|cosimo|reed|rocko|grandpa|eddy\b|google uk english male|-ded-|-deg-|#male)/i;
+const FEMALE = /(female|weiblich|frau|anna|helena|petra|marlene|vicki|katja|hedda|amala|seraphina|louisa|sabine|steffi|ingrid|karin|elke|gisela|klara|leonie|tanja|maja|samantha|zira|jenny|aria|sara|emma|ava|allison|susan|victoria|karen|moira|tessa|fiona|serena|kate|libby|sonia|natasha|amelie|audrey|aurelie|marie|julie|denise|monica|paulina|elvira|alice|federica|elsa|isabella|luciana|joana|zuzana|google deutsch|google us english|google uk english female|sandy|shelley|grandma|flo|eddy-female|\bf\d?\b|#female)/i;
+const MALE = /(male\b|männlich|mann|markus|yannick|viktor|conrad|stefan|killian|hans|florian|ralf|bernd|jonas|kasper|kai|daniel|alex\b|fred|tom\b|aaron|arthur|oliver|guy|ryan|christopher|eric|david|mark\b|george|rishi|thomas|jacques|henri|paul\b|jorge|diego|luca|cosimo|reed|rocko|grandpa|eddy\b|google uk english male|#male)/i;
+// Google's Android voices only carry letter codes ("de-de-x-deb-local"): who is a woman and who is a man (list by Readium, BSD-3-Clause)
+const GV = {f: "ar-xa:arc,arz bg-bg:ifk bn-in:bnf,bnx ca-es:caf cs-cz:jfs da-dk:kfm,sfp,vfb de-de:dea,nfh el-gr:vfz fi-fi:afi he-il:hec,hee hi-in:hia,hic hr-hr:hra hu-hu:kfl id-id:idc,idd it-it:itb,kda ja-jp:htm,jab kn-in:knf ko-kr:ism,kob mr-in:mrf ms-my:msc,mse nb-no:cfl,rfj,tfs nl-be:bec nl-nl:lfc,tfb,yfr pl-pl:afb,oda,zfg pt-br:afs,pte pt-pt:jfb,sfs ro-ro:vfv ru-ru:dfc,ruc,rue sk-sk:sfk sl-si:frm sv-se:afp,cfg,lfs ta-in:tac te-in:tef th-th:mol tr-tr:cfs,efu,mfm uk-ua:hfd vi-vn:vic,vid,vif yue-hk:jar,yuc", m: "ar-xa:ard,are bn-bd:ban bn-in:bin,bnm da-dk:nmm de-de:deb,deg he-il:heb,hed hi-in:hid,hie hr-hr:hrb id-id:dfz,ide it-it:itc,itd ja-jp:jac,jad kn-in:knm ko-kr:koc,kod ms-my:msd,msg nb-no:cmj,tmg nl-be:bed nl-nl:bmh,dma pl-pl:bmg,jmk pt-br:ptd pt-pt:jmn,pmj ru-ru:rud,ruf sv-se:cmh,dmc ta-in:tad te-in:tem tr-tr:ama,tmc vi-vn:gft,vie yue-hk:yud,yue,yuf"};
+const GV_G = {}; Object.keys(GV).forEach(g => GV[g].split(" ").forEach(x => { const [l, c] = x.split(":"); c.split(",").forEach(k => { GV_G[l + "-x-" + k] = g; }); }));
 function voiceGender(v){
-  const n = v.name + " " + (v.voiceURI||"");
+  const id = (v.voiceURI || v.name || "").toLowerCase().replace(/_/g, "-"), code = (id.match(/[a-z]{2,3}-[a-z]{2}-x-[a-z]{3}/) || [])[0];
+  if(code) return GV_G[code] || (/#female/.test(id) ? "f" : /#male/.test(id) ? "m" : "?");
+  if(id === "de-de-language") return "f";
+  const sam = id.match(/smt([fm])\d/); if(sam) return sam[1];
+  // the label starts with language and country ("Dänemark"): look at the voice's own name only
+  const n = String(v.name || "").replace(/^.*?\) · /, "") + " " + (v.voiceURI||"");
   if(/female|weiblich/i.test(n)) return "f";
   if(MALE.test(n) && !/female/i.test(n)) return "m";
   if(FEMALE.test(n)) return "f";
@@ -798,11 +806,12 @@ function pickDeviceVoice(g, avoid){
   g = g || G();
   const vs = langVoices();
   const key = g === "f" ? "voiceF" : "voiceM";
-  let v = g === G() ? vs.find(x => x.voiceURI === settings[key]) : vs.find(x => x.voiceURI === settings[key] && x !== avoid);
-  if(!v) v = vs.find(x => voiceGender(x) === g && x !== avoid) || vs.find(x => voiceGender(x) === g);
+  // a voice of the other sex is never taken for this role, not even from an older setting
+  const other = g === "f" ? "m" : "f", ok = x => voiceGender(x) !== other;
+  let v = vs.find(x => x.voiceURI === settings[key] && ok(x) && (g === G() || x !== avoid));
+  if(!v) v = vs.find(x => voiceGender(x) === g && x !== avoid) || vs.find(x => voiceGender(x) === g) || vs.find(ok) || vs[0] || null;
   let pitchFix = 1;
-  if(!v){ v = vs[0] || null; if(v){ const vg = voiceGender(v); if(vg !== g) pitchFix = g === "m" ? 0.8 : 1.15; } }
-  else if(voiceGender(v) !== g && voiceGender(v) !== "?") pitchFix = g === "m" ? 0.8 : 1.15;
+  if(v){ const vg = voiceGender(v); if(vg === other) pitchFix = g === "m" ? 0.75 : 1.35; else if(vg === "?" && v.voiceURI !== settings[key]) pitchFix = g === "m" ? 0.85 : 1.15; }
   return {v, pitch: pitchFix};
 }
 
@@ -828,17 +837,17 @@ function narratorVoice(g){
 function voiceGenres(name){ const sv = SV(); return Object.keys(sv).filter(k => sv[k].f.includes(name) || sv[k].m.includes(name)).map(k => STYLES[k].label); }
 // natural offline voices (Supertonic 3 on the phone): five women, five men
 const NV_VOICES = {
-  f: [["Lena","Natürlich und ausgeglichen"],["Helene","Tief, ruhig und warm"],["Mara","Sanft, mittlere Stimmlage"],["Sophie","Klar und freundlich"],["Clara","Hell und lebendig"]],
+  f: [["Lena","Natürlich und ausgeglichen"],["Mara","Sanft, mittlere Stimmlage"],["Sophie","Klar und freundlich"],["Helene","Sehr tief, ruhig und warm"],["Clara","Hell und lebendig"]],
   m: [["Paul","Ruhig und angenehm"],["Emil","Tief und warm"],["Anton","Tief und sonor"],["Felix","Klar und freundlich"],["Jonas","Hell und jugendlich"]]
 };
 const NV_SID = {Lena:0, Mara:1, Sophie:2, Clara:3, Helene:4, Jonas:5, Anton:6, Paul:7, Felix:8, Emil:9};
 const NV_STYLE_VOICES = {
-  calm:{f:["Helene","Mara","Lena"],m:["Paul","Emil","Felix"]}, narr:{f:["Lena","Helene","Sophie"],m:["Paul","Felix","Emil"]},
-  fact:{f:["Sophie","Lena"],m:["Felix","Paul"]}, action:{f:["Clara","Sophie"],m:["Jonas","Felix"]},
-  tense:{f:["Helene","Lena"],m:["Anton","Emil"]}, horror:{f:["Helene","Mara"],m:["Anton","Emil"]},
-  drama:{f:["Helene","Mara"],m:["Emil","Paul"]}, romance:{f:["Mara","Lena"],m:["Paul","Emil"]},
-  epic:{f:["Helene","Lena"],m:["Anton","Emil"]}, rush:{f:["Clara","Sophie"],m:["Jonas","Felix"]},
-  happy:{f:["Clara","Sophie"],m:["Jonas","Felix"]}, sad:{f:["Mara","Helene"],m:["Emil","Paul"]},
+  calm:{f:["Mara","Lena","Clara"],m:["Paul","Emil","Felix"]}, narr:{f:["Lena","Mara","Sophie"],m:["Paul","Felix","Emil"]},
+  fact:{f:["Lena","Sophie"],m:["Felix","Paul"]}, action:{f:["Clara","Sophie"],m:["Jonas","Felix"]},
+  tense:{f:["Lena","Mara"],m:["Anton","Emil"]}, horror:{f:["Mara","Lena"],m:["Anton","Emil"]},
+  drama:{f:["Mara","Lena"],m:["Emil","Paul"]}, romance:{f:["Mara","Lena"],m:["Paul","Emil"]},
+  epic:{f:["Lena","Clara"],m:["Anton","Emil"]}, rush:{f:["Clara","Sophie"],m:["Jonas","Felix"]},
+  happy:{f:["Clara","Sophie"],m:["Jonas","Felix"]}, sad:{f:["Mara","Lena"],m:["Emil","Paul"]},
   kids:{f:["Clara","Mara"],m:["Jonas","Paul"]}
 };
 const isNV = () => settings.engine === "natural";
