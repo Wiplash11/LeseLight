@@ -80,10 +80,30 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .mood.ai{border-style:dashed}
 .direction{margin-top:8px;font-size:.84rem;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
 .direction b{color:var(--fg);font-weight:600}
+.direction .cast{display:block;margin-top:4px}
+.direction .an{margin-left:auto;flex:none}
 .s[data-m="action"].on{box-shadow:inset 0 -2px 0 #d07a4a}
 .s[data-m="drama"].on,.s[data-m="sad"].on{box-shadow:inset 0 -2px 0 #7a6bb0}
 .s[data-m="tense"].on{box-shadow:inset 0 -2px 0 #4f7d9a}
 .s[data-m="happy"].on{box-shadow:inset 0 -2px 0 #c9a23a}
+.s[data-m="rush"].on{box-shadow:inset 0 -2px 0 #c8553d}
+.s[data-m="fact"].on{box-shadow:inset 0 -2px 0 #7d8a8f}
+.s[data-m="horror"].on{box-shadow:inset 0 -2px 0 #6b2f3a}
+.s[data-m="romance"].on{box-shadow:inset 0 -2px 0 #c46d86}
+.s[data-m="epic"].on{box-shadow:inset 0 -2px 0 #b08a3a}
+.s[data-m="kids"].on{box-shadow:inset 0 -2px 0 #4fa37a}
+.spk .nm{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:78vh;overflow:auto;background:var(--surface);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:16px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet .in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.sheet h2{margin:0;font:600 1.05rem var(--f-ui);display:flex;justify-content:space-between;align-items:center}
+.sheetbg{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.25)}
+.vlist{display:flex;flex-direction:column;gap:6px}
+.vrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:9px 10px;cursor:pointer;background:var(--bg)}
+.vrow[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.vrow .t{flex:1;min-width:0}
+.vrow .t b{display:block;font:600 .95rem var(--f-ui)}
+.vrow .t small{display:block;color:var(--muted);font-size:.78rem}
+.vrow .pv{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
 .empty{color:var(--muted);font-family:var(--f-ui);font-size:.95rem}
 textarea#editor{width:100%;min-height:50vh;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);font:var(--read-size)/1.6 var(--f-read);padding:14px;resize:vertical}
 
@@ -107,8 +127,50 @@ input[type=range]{accent-color:var(--accent)}
 
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-top:0}
 .dockin{max-width:760px;margin:0 auto;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
-.prog{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;cursor:pointer;touch-action:none}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s;border-radius:6px}
+.times{display:flex;justify-content:space-between;font:500 .74rem var(--f-ui);color:var(--muted);font-variant-numeric:tabular-nums;margin-top:3px}
+.tline{display:flex;flex-direction:column}
+.ctrl2 .iconbtn{width:34px;height:34px;flex:none}
+body.mini .speakers,body.mini .voiceline,body.mini #bVoices,body.mini #bRate,body.mini #bTheme,body.mini .times{display:none}
+body.mini .dockin{padding:8px 12px;gap:6px}
+body.mini .ctrl{justify-content:center}
+body.mini .ctrl2{justify-content:center;position:absolute;right:16px;bottom:16px}
+body.mini .dockin{position:relative}
+body.mini .wrap{padding-bottom:120px}
+.libsearch{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:9px 12px;font:500 .92rem var(--f-ui);width:100%}
+.lib li{align-items:center;gap:12px}
+.lib .thumb{flex:none;width:58px;height:72px;border-radius:10px;border:1px solid var(--accent);background:var(--surface);overflow:hidden;padding:6px 5px;box-shadow:0 2px 6px rgba(30,60,55,.08);position:relative}
+.lib .thumb p{margin:0;font:400 3.6px/1.35 var(--f-read);color:var(--muted);word-break:break-word}
+.lib .thumb b{display:block;font:600 4.4px/1.3 var(--f-read);color:var(--fg);margin-bottom:2px}
+.lib .thumb.empty{display:grid;place-items:center;background:linear-gradient(160deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--glow2)));border:0}
+.lib .thumb.empty svg{width:24px;height:24px;color:var(--accent-fg)}
+.lib .t span em{font-style:normal;color:var(--accent);font-weight:600}
+.lib .lp{display:block;height:3px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden;max-width:180px}
+.lib .lp i{display:block;height:100%;background:var(--accent)}
+.lib li.cur .thumb{box-shadow:0 0 0 2px var(--accent)}
+.vsearch{display:flex;gap:8px;align-items:center}
+.vsearch input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:9px 12px;font:500 .92rem var(--f-ui)}
+.vcols{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.vcols::-webkit-scrollbar{display:none}
+.vcols .mood{padding:6px 11px;font-size:.8rem}
+.vcard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:18px;padding:12px;background:var(--bg)}
+.vcard[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.vcard .vav{flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden}
+.vcard .vav svg{width:100%;height:100%;display:block}
+.vcard .t{flex:1;min-width:0}
+.vcard .t b{display:block;font:600 .95rem var(--f-ui);line-height:1.25}
+.vcard .t small{display:block;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.pill{font:600 .68rem var(--f-ui);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:6px;padding:2px 6px}
+.vact{display:flex;align-items:center;gap:4px;flex:none}
+.vact .heart{border:0;background:transparent;color:var(--muted);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1.15rem;line-height:1}
+.vact .heart[aria-pressed="true"]{color:#c4566e}
+.vact .pv{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.vact .use{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:7px 12px;font:600 .8rem var(--f-ui);cursor:pointer}
+.vcard[aria-current="true"] .use{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.vsec{margin:6px 2px 0;font:600 .8rem var(--f-ui);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+@media (max-width:420px){.vcard{gap:9px;padding:10px}.vcard .vav{width:46px;height:46px}.vact{gap:2px}.vact .use{padding:6px 9px}.vact .heart{width:30px}.vact .pv{width:30px;height:30px}}
 .ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pl{display:flex;align-items:center;gap:4px}
 .pbtn{border:0;background:transparent;color:var(--fg);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
@@ -168,7 +230,8 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
   <div class="status" id="status" hidden><span class="spinner" id="spin"></span><span id="statusText"></span></div>
 
   <section class="panel" id="libPanel" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Bibliothek</h2><button class="chip" id="btnNew">+ Neuer Text</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2>Bibliothek <small id="libCount" style="color:var(--muted);font-weight:500"></small></h2><button class="chip" id="btnNew">+ Neuer Text</button></div>
+    <input class="libsearch" id="libSearch" type="search" placeholder="In der Bibliothek suchen …" aria-label="Bibliothek durchsuchen">
     <ul class="lib" id="libList"></ul>
     <p class="hint">Deine Texte bleiben nur auf diesem Gerät, in diesem Browser.</p>
   </section>
@@ -176,8 +239,18 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
   <section class="panel" id="setPanel" hidden>
     <h2>Stimme und Klang</h2>
     <div class="row"><label for="engine">Sprachausgabe</label>
-      <select id="engine"><option value="device">Gerätestimmen (funktioniert überall)</option><option value="claude">KI-Stimmen von Claude</option></select>
+      <select id="engine"><option value="natural" id="optNatural" hidden>✦ Natürliche Stimmen (offline, ohne Schlüssel)</option><option value="device">Gerätestimmen (funktioniert überall)</option><option value="gemini">✦ Natürliche KI-Vorleser (Gemini)</option><option value="claude">KI-Stimmen von Claude</option></select>
       <p class="hint" id="engineHint"></p></div>
+    <div class="row" id="nvRow" hidden>
+      <p class="hint" id="nvInfo"></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="chip" id="btnNvLoad" type="button">Stimmen laden</button><button class="chip" id="btnNvPreview" type="button">▶ Probehören</button></div></div>
+    <div class="row" id="geminiRow" hidden>
+      <label for="geminiKey">Gemini-API-Schlüssel (für die natürlichen KI-Vorleser)</label>
+      <input id="geminiKey" type="password" autocomplete="off" placeholder="AIza…" style="border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:10px;font:500 .95rem var(--f-ui)">
+      <p class="hint">Kostenlos unter aistudio.google.com/apikey (Google-Konto genügt, im Gratis-Kontingent ist die Anzahl der Anfragen pro Tag begrenzt). Der Schlüssel bleibt nur auf diesem Gerät gespeichert. Die KI-Vorleser lesen ganze Absätze im Fluss, mit Betonung, Atmung und Pausen wie ein echter Mensch.</p>
+      <button class="chip" id="btnPreview" type="button">▶ Vorleser probehören</button></div>
+    <div class="row"><label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:.92rem;color:var(--fg)"><input type="checkbox" id="autoCast" style="width:20px;height:20px;accent-color:var(--accent)"> Sprecher automatisch passend zum Text wählen</label>
+      <p class="hint">Die KI analysiert jeden neuen Text (Genre, Stimmung, Tempo, Figuren) und wählt dazu Sprecherin oder Sprecher, die passende Stimme und das Tempo. Tippst du selbst auf eine Stimme, gilt deine Wahl. Die Analyse läuft mit deinem Claude- oder deinem Gemini-Schlüssel.</p></div>
     <div class="row" id="nativeRow" hidden>
       <button class="chip" id="btnTtsSettings" type="button">Handy-Stimmen verwalten und herunterladen</button>
       <label for="apiKey" style="margin-top:8px">Claude-API-Schlüssel (für Foto-Texterkennung und KI-Regie)</label>
@@ -186,7 +259,7 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
     <div class="row"><label for="lang">Sprache des Textes</label>
       <select id="lang"><option value="de-DE">Deutsch</option><option value="en-US">Englisch</option><option value="fr-FR">Französisch</option><option value="es-ES">Spanisch</option><option value="it-IT">Italienisch</option></select></div>
     <div class="row"><label for="voice">Stimme</label><select id="voice"></select>
-      <p class="hint">♀ weiblich, ♂ männlich. Stimmen mit „Natural“, „Neural“, „Premium“ oder „Enhanced“ klingen am natürlichsten. Weitere Stimmen kannst du in den Sprach-Einstellungen deines Handys laden.</p></div>
+      <p class="hint" id="voiceHint">♀ weiblich, ♂ männlich. Stimmen mit „Natural“, „Neural“, „Premium“ oder „Enhanced“ klingen am natürlichsten. Weitere Stimmen kannst du in den Sprach-Einstellungen deines Handys laden.</p></div>
     <div class="row"><label for="rateIn">Tempo <span id="rateLbl"></span></label><input type="range" id="rateIn" min="0.7" max="1.5" step="0.05"></div>
     <div class="row"><label for="sizeIn">Schriftgröße</label><input type="range" id="sizeIn" min="0.95" max="1.7" step="0.05"></div>
     <div class="row"><label for="ambient">Hintergrundklang</label>
@@ -205,12 +278,19 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
     <div class="meta" id="meta"></div>
     <div class="moods" role="group" aria-label="Vortragsstil" id="moods">
       <button class="mood ai" data-style="auto">✦ Automatisch (KI)</button>
-      <button class="mood" data-style="calm">Ruhig</button>
-      <button class="mood" data-style="narr">Erzähler</button>
-      <button class="mood" data-style="action">Action</button>
-      <button class="mood" data-style="drama">Dramatisch</button>
-      <button class="mood" data-style="tense">Spannung</button>
-      <button class="mood" data-style="happy">Heiter</button>
+      <button class="mood" data-style="calm">☁️ Angenehm</button>
+      <button class="mood" data-style="narr">📖 Erzähler</button>
+      <button class="mood" data-style="fact">📰 Sachlich</button>
+      <button class="mood" data-style="action">💥 Action</button>
+      <button class="mood" data-style="tense">🔍 Thriller</button>
+      <button class="mood" data-style="horror">🕯️ Horror</button>
+      <button class="mood" data-style="drama">🎭 Drama</button>
+      <button class="mood" data-style="romance">💞 Romantik</button>
+      <button class="mood" data-style="epic">🐉 Fantasy</button>
+      <button class="mood" data-style="rush">⚡ Hektisch</button>
+      <button class="mood" data-style="happy">😊 Heiter</button>
+      <button class="mood" data-style="sad">🌧️ Traurig</button>
+      <button class="mood" data-style="kids">🧸 Kinder</button>
     </div>
     <div class="direction" id="direction" hidden></div>
     <div class="reader" id="reader" style="margin-top:14px"></div>
@@ -220,7 +300,7 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
 
 <div class="dock">
   <div class="dockin">
-    <div class="prog"><i id="progBar"></i></div>
+    <div class="tline"><div class="prog" id="prog" role="slider" tabindex="0" aria-label="Position im Text" aria-valuemin="0" aria-valuemax="100"><i id="progBar"></i></div><div class="times"><span id="tNow">0:00</span><span id="tLeft"></span></div></div>
     <div class="ctrl">
       <div class="speakers" role="group" aria-label="Sprecher wählen">
         <button class="spk" id="gF" aria-pressed="true" aria-label="Weibliche Stimme"><span class="av"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="var(--av-bg-f)"/><path d="M14 40c-2-14 3-27 18-27s20 13 18 27c-1 6-3 10-5 12H19c-2-2-4-6-5-12z" fill="#4a2e22"/><path d="M10 64c1-10 9-15 22-15s21 5 22 15z" fill="#c98b6b"/><path d="M27 43h10v8c-2 2-8 2-10 0z" fill="#d9a07e"/><ellipse cx="32" cy="32" rx="11" ry="13" fill="#e8b892"/><path d="M20 30c2-9 8-13 14-13 7 0 11 5 11 11-6-1-11-4-14-8-2 5-6 8-11 10z" fill="#4a2e22"/><path d="M20 30c-1 8 0 16-3 22 4 0 6-3 6-6zM44 30c1 8 0 16 3 22-4 0-6-3-6-6z" fill="#4a2e22"/><circle cx="27.5" cy="33" r="1.3" fill="#2b1d16"/><circle cx="36.5" cy="33" r="1.3" fill="#2b1d16"/><path class="mouth" d="M29 39.5q3 2.2 6 0" stroke="#a3563f" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="24.5" cy="37" r="2" fill="#f0a08a" opacity=".45"/><circle cx="39.5" cy="37" r="2" fill="#f0a08a" opacity=".45"/></svg></span><span class="nm">Sprecherin</span></button>
@@ -232,9 +312,20 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
         <button class="pbtn" id="bNext" aria-label="Nächster Satz"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
       </div>
     </div>
-    <div class="ctrl2"><div class="voiceline" id="voiceLine"></div><button class="rate" id="bRate" aria-label="Tempo">1.0×</button></div>
+    <div class="ctrl2"><button class="iconbtn" id="bTheme" aria-label="Nachtmodus" title="Nachtmodus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><div class="voiceline" id="voiceLine"></div><button class="rate" id="bVoices" aria-label="Stimmen wählen">Stimmen</button><button class="rate" id="bRate" aria-label="Tempo">1.0×</button><button class="rate" id="bHide" aria-label="Player verkleinern">⌄</button></div>
   </div>
 </div>
+
+<div class="sheetbg" id="sheetBg" hidden></div>
+<section class="sheet" id="voiceSheet" hidden aria-label="Vorleser wählen">
+  <div class="in">
+    <h2>KI-Stimmen <button class="chip" id="sheetClose" type="button">Fertig</button></h2>
+    <div class="vsearch"><input id="vSearch" type="search" placeholder="Stimme suchen, z. B. warm, Horror …" aria-label="Stimme suchen"><div class="seg" role="group" aria-label="Sprecherin oder Sprecher"><button id="sgF" type="button">♀</button><button id="sgM" type="button">♂</button></div></div>
+    <div class="vcols" id="vCols" role="group" aria-label="Sammlungen"></div>
+    <div class="vlist" id="vList"></div>
+    <p class="hint">Mit ▶ hörst du eine Stimme kurz an. „Automatisch“ wählt die Stimme passend zum Genre und zur Textanalyse. Figuren in wörtlicher Rede bekommen beim Vorlesen eigene Stimmen.</p>
+  </div>
+</section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
@@ -256,7 +347,7 @@ const SAMPLE = {
 };
 
 // ---------- state ----------
-let settings = Object.assign({engine:"device", lang:"de-DE", gender:"f", voiceF:"", voiceM:"", claudeF:"airy", claudeM:"rounded", rate:1, size:1.18, ambient:"off", ambVol:0.35, style:"auto", engineSet:false}, LS.get("settings", {}));
+let settings = Object.assign({engine:"device", lang:"de-DE", gender:"f", voiceF:"", voiceM:"", claudeF:"airy", claudeM:"rounded", geminiF:"Sulafat", geminiM:"Algieba", nvF:"Lena", nvM:"Paul", autoCast:true, rate:1, size:1.18, ambient:"off", ambVol:0.35, style:"auto", engineSet:false}, LS.get("settings", {}));
 let docs = LS.get("docs", null);
 if(!Array.isArray(docs) || !docs.length) docs = [SAMPLE];
 let cur = docs.find(d => d.id === LS.get("current", "")) || docs[0];
@@ -271,14 +362,39 @@ const saveDocs = () => { LS.set("docs", docs); LS.set("current", cur.id); };
 
 // ---------- reading styles / direction ----------
 // rate and pitch are multipliers on top of the listener's own tempo; pitch stays subtle so voices keep sounding human
+// say = how the AI narrator (Gemini) performs it: a sustained delivery style, never read aloud
+// every genre is only a colouring on top of this: books should always sound harmonious and human
+const HARMONY = "Above all, make listening harmonious, peaceful and pleasant. Sound like a real person reading a book aloud to someone they care about: warm, relaxed, with natural breathing and smooth, connected phrasing that flows from one sentence into the next. Never choppy, clipped, rushed or robotic. The genre should only gently colour the delivery.";
 const STYLES = {
-  calm:   {label:"Ruhig",      rate:0.92, pitch:0.98, pause:420},
-  narr:   {label:"Erzähler",   rate:1.00, pitch:1.00, pause:260},
-  action: {label:"Action",     rate:1.12, pitch:1.04, pause:110},
-  drama:  {label:"Dramatisch", rate:0.90, pitch:0.95, pause:560},
-  tense:  {label:"Spannung",   rate:0.94, pitch:0.96, pause:480},
-  happy:  {label:"Heiter",     rate:1.05, pitch:1.06, pause:200},
-  sad:    {label:"Traurig",    rate:0.88, pitch:0.94, pause:520}
+  calm:   {label:"Angenehm",   rate:0.92, pitch:0.98, pause:420, say:"warm, calm and pleasant, like reading to someone you like on a quiet evening; relaxed pace, soft breaths, gentle pauses"},
+  narr:   {label:"Erzähler",   rate:1.00, pitch:1.00, pause:260, say:"natural audiobook narrator, engaged and expressive, smooth flowing sentences, lively but never exaggerated"},
+  fact:   {label:"Sachlich",   rate:1.00, pitch:1.00, pause:220, say:"clear, factual and friendly, like a good radio presenter explaining something; even pace, precise, neutral tone"},
+  action: {label:"Action",     rate:1.08, pitch:1.02, pause:150, say:"lively and gripping, a little more momentum and energy, clear emphasis on the exciting moments, like a good action audiobook"},
+  tense:  {label:"Thriller",   rate:0.94, pitch:0.96, pause:480, say:"suspenseful thriller narration, low and slightly hushed, controlled tension, deliberate pauses before key words"},
+  drama:  {label:"Drama",      rate:0.90, pitch:0.95, pause:560, say:"deeply emotional and dramatic, heavy with feeling, slower, letting important words land"},
+  rush:   {label:"Hektisch",   rate:1.10, pitch:1.02, pause:120, say:"a bit faster and more urgent, a nervous undertone, yet still clear and smooth"},
+  happy:  {label:"Heiter",     rate:1.05, pitch:1.06, pause:200, say:"cheerful and bright, smiling while speaking, light and playful"},
+  sad:    {label:"Traurig",    rate:0.88, pitch:0.94, pause:520, say:"sad and quiet, melancholic, slow with soft sighs"},
+  horror: {label:"Horror",     rate:0.88, pitch:0.93, pause:650, say:"quietly eerie horror narration, slow, low and close, a hushed sense of dread and unsettling pauses, never shouting"},
+  romance:{label:"Romantik",   rate:0.94, pitch:1.00, pause:380, say:"tender and intimate, warm and soft, a gentle smile in the voice, longing and affection"},
+  epic:   {label:"Fantasy",    rate:0.95, pitch:0.97, pause:420, say:"epic fantasy storyteller, rich and resonant, a sense of wonder and grandeur, like telling a legend by the fire"},
+  kids:   {label:"Kinder",     rate:0.92, pitch:1.05, pause:400, say:"bedtime story for children, warm, playful and very clear, gentle excitement, easy to follow"}
+};
+// which of Gemini's voices fit each genre best (first = default); used when the voice is chosen automatically
+const STYLE_VOICES = {
+  calm:   {f:["Sulafat","Achernar","Vindemiatrix"], m:["Schedar","Algieba","Umbriel"]},
+  narr:   {f:["Sulafat","Gacrux","Despina"],        m:["Algieba","Charon","Iapetus"]},
+  fact:   {f:["Kore","Erinome","Autonoe"],          m:["Rasalgethi","Sadaltager","Iapetus"]},
+  action: {f:["Zephyr","Pulcherrima","Kore"],       m:["Fenrir","Alnilam","Orus"]},
+  tense:  {f:["Kore","Gacrux","Despina"],           m:["Charon","Algenib","Enceladus"]},
+  horror: {f:["Achernar","Gacrux","Despina"],       m:["Enceladus","Algenib","Charon"]},
+  drama:  {f:["Gacrux","Vindemiatrix","Sulafat"],   m:["Algieba","Schedar","Algenib"]},
+  romance:{f:["Despina","Sulafat","Aoede"],         m:["Algieba","Achird","Umbriel"]},
+  epic:   {f:["Gacrux","Kore","Pulcherrima"],       m:["Alnilam","Orus","Charon"]},
+  rush:   {f:["Laomedeia","Zephyr","Leda"],         m:["Fenrir","Puck","Sadachbia"]},
+  happy:  {f:["Laomedeia","Aoede","Leda"],          m:["Puck","Achird","Sadachbia"]},
+  sad:    {f:["Achernar","Vindemiatrix","Gacrux"],  m:["Umbriel","Schedar","Enceladus"]},
+  kids:   {f:["Leda","Aoede","Laomedeia"],          m:["Puck","Achird","Zubenelgenubi"]}
 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function hashText(t){ let h = 5381; for(let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); }
@@ -287,6 +403,10 @@ const KEYS = {
   drama:  /\b(tod|tot|starb|sterben|tränen|weinte|verloren|verlust|schmerz|herz|liebe|verzweif\w*|schicksal|grab|abschied|verrat|death|tears|love|grief)\b/gi,
   tense:  /\b(dunkel|schatten|leise|flüster\w*|angst|zitter\w*|knarr\w*|tür|nacht|unheimlich|mörder|mord|kommissar|blut|geheim\w*|lauerte|stille|dark|fear|murder|whisper)\b/gi,
   happy:  /\b(lachte|lachen|freude|fröhlich|sonne|glücklich|feier\w*|spaß|witz|tanzte|kinder|geburtstag|happy|laugh|fun)\b/gi,
+  horror: /\b(grauen|grauenhaft|gruselig|geist\w*|dämon\w*|untot\w*|zombie\w*|vampir\w*|leiche\w*|friedhof|gruft|kreischte|schrei\w*|entsetz\w*|monster|kreatur|bestie|horror|ghost|demon|corpse|creature)\b/gi,
+  romance:/\b(küss\w*|kuss|zärtlich\w*|verliebt\w*|sehnsucht|umarm\w*|liebste\w*|geliebte\w*|romant\w*|kiss|lover|darling)\b/gi,
+  epic:   /\b(drache\w*|zauber\w*|magie|magisch\w*|könig\w*|reich|schwert|elf\w*|zwerg\w*|ritter|burg|prophezeiung|legende|dragon|wizard|sword|kingdom|magic)\b/gi,
+  kids:   /\b(häschen|bärchen|teddy|kuscheltier|zwerg|fee|prinzessin|mama|papa|kindergarten|es war einmal|bunny|fairy)\b/gi,
   calm:   /\b(ruhe|ruhig|atem|atme\w*|meer|see|wellen|wald|wind|sanft|entspann\w*|gelassen|still|achtsam\w*|calm|breathe|gentle)\b/gi
 };
 function detectStyle(text){
@@ -319,9 +439,57 @@ function getDir(i){
   return h;
 }
 
+// who analyses the text: Claude where available (claude.ai, or the app with a Claude key), otherwise Gemini with the same key as the voices
+function claudeKeySet(){ try{ return !!(localStorage.getItem("leselicht.apikey") || "").trim(); }catch(e){ return false; } }
+function canDirect(){ return !!(sample && (!window.LeselichtNative || claudeKeySet())) || !!geminiKey(); }
+const GEMINI_TEXT = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"];
+async function geminiJson(prompt, signal){
+  const k = geminiKey();
+  if(!k) throw gErr("no_key", "Für die Textanalyse trage in den Einstellungen einen Claude- oder Gemini-Schlüssel ein.");
+  let m = clamp(+LS.get("geminiTextMode", 0) || 0, 0, GEMINI_TEXT.length - 1), lastMsg = "";
+  for(let tries = 0; m < GEMINI_TEXT.length; ){
+    if(signal && signal.aborted) throw gErr("cancelled", "Abgebrochen");
+    const r = await httpPost(GEMINI_API + GEMINI_TEXT[m] + ":generateContent", {"x-goog-api-key": k, "content-type": "application/json"},
+      {contents: [{role: "user", parts: [{text: prompt}]}], generationConfig: {responseMimeType: "application/json", temperature: 0.4}});
+    if(signal && signal.aborted) throw gErr("cancelled", "Abgebrochen");
+    let data = null; try{ data = JSON.parse(r.text); }catch(e){}
+    const msg = data && data.error && data.error.message || "";
+    if(r.status === 0) throw gErr("offline", "Keine Internetverbindung.");
+    if(r.status === 401 || r.status === 403 || /API key not valid|API_KEY_INVALID/i.test(msg)) throw gErr("no_key", "Der Gemini-API-Schlüssel wurde nicht akzeptiert.");
+    if(r.status === 429 || r.status >= 500){ if(++tries > 2) throw gErr("rate_limited", "Gerade zu viele Anfragen."); await new Promise(res => setTimeout(res, 3000 * tries)); continue; }
+    const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+    if(r.status < 300 && parts){
+      LS.set("geminiTextMode", m);
+      let t = parts.map(x => x.text || "").join("").trim();
+      const f = t.match(/```(?:json)?\s*([\s\S]*?)```/); if(f) t = f[1];
+      try{ return JSON.parse(t); }catch(e){}
+      const a = t.search(/[\[{]/), b = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+      try{ return JSON.parse(t.slice(a, b + 1)); }catch(e){ throw gErr("invalid_json", "Antwort war kein JSON"); }
+    }
+    lastMsg = msg || ("Fehler " + r.status); m++; tries = 0;
+  }
+  LS.set("geminiTextMode", 0);
+  throw gErr("upstream_error", "Die Textanalyse hat nicht geklappt (" + lastMsg.slice(0, 120) + ").");
+}
+function directorJson(prompt, signal){
+  if(sample && (!window.LeselichtNative || claudeKeySet())) return sample.json(prompt, {signal, modelTier: "default", effort: "low"});
+  return geminiJson(prompt, signal);
+}
+const CAST_LIST = () => ["f","m"].map(g => (g === "f" ? "Frauenstimmen: " : "Männerstimmen: ") + GEMINI_VOICES[g].map(v => v[0] + " (" + v[1] + ")").join(", ")).join("\n");
+// applies the analysed narrator once per text; a voice the listener picks by hand wins afterwards
+function applyCast(force){
+  const d = validDir(), c = d && d.cast;
+  if(!c || !settings.autoCast || (d.castDone && !force)) return false;
+  d.castDone = true; saveDocs();
+  if(c.gender === "f" || c.gender === "m") settings.gender = c.gender;
+  saveSettings(); fillVoiceSelect();
+  return true;
+}
+function castTempo(){ const d = validDir(); return settings.autoCast && d && d.cast && +d.cast.tempo ? clamp(+d.cast.tempo, 0.85, 1.15) : 1; }
+
 let analysing = null;
-async function analyse(){
-  if(analysing || !sample || !segs.length || settings.style !== "auto") return;
+async function analyse(manual){
+  if(analysing || !canDirect() || !segs.length || settings.style !== "auto") return;
   const hash = hashText(cur.text || "");
   if(!cur.dir || cur.dir.hash !== hash) cur.dir = {hash, style: detectStyle(cur.text || ""), genre: "", note: "", lines: {}, done: 0};
   const d = cur.dir, doc = cur;
@@ -337,31 +505,47 @@ async function analyse(){
       if(cur !== doc) break;
       showStatus("KI liest den Text und plant den Vortrag" + (total > CH ? ` (Sätze ${st+1}–${Math.min(total, st+CH)} von ${total})` : "") + " …", false, true);
       const list = segs.slice(st, Math.min(total, st + CH)).map((s, k) => `[${st+k}] ${s.text}`).join("\n");
+      const castAsk = d.cast ? "" : `
+Wähle außerdem die Sprecherin oder den Sprecher, die diesen Text am besten vorlesen würden (passend zu Genre, Erzählperspektive, Hauptfigur und Zielgruppe), aus diesen Stimmen:
+${CAST_LIST()}
+und ein Grundtempo (tempo 0.85 = deutlich ruhiger, 1 = normal, 1.15 = zügig).`;
       const prompt = `Du bist Regisseur:in für Hörbücher. Ein menschlicher Sprecher soll den folgenden Text vorlesen, natürlich und lebendig, nie künstlich oder übertrieben.
 ${d.genre ? "Bisher erkannt: Genre „" + d.genre + "“, Grundstimmung " + d.style + ".\n" : ""}Bestimme das Genre und für JEDEN nummerierten Satz die Vortragsweise.
-Stimmungen: calm (ruhig), narr (neutral erzählend), action (schnell, energisch), drama (emotional, schwer), tense (spannend, gedämpft), happy (heiter), sad (traurig).
+Stimmungen: calm (ruhig, angenehm), narr (neutral erzählend), fact (sachlich, erklärend), action (schnell, energisch), tense (spannend, Thriller, gedämpft), horror (Grusel, Horror, unheimlich), drama (emotional, schwer), romance (zärtlich, romantisch), epic (Fantasy, episch, Legende), rush (hektisch, atemlos), happy (heiter), sad (traurig), kids (Kindergeschichte).
 Werte: rate = Tempo-Faktor 0.85 bis 1.2 (1 = normal), pitch = Tonhöhen-Faktor 0.92 bis 1.08 (dezent!), pause = Pause nach dem Satz in Millisekunden 0 bis 1200 (lange Pausen nach Spannungsmomenten, Absatzenden oder Pointen), role = n (Erzähler), f (wörtliche Rede einer Frau), m (wörtliche Rede eines Mannes), d (wörtliche Rede, unklar wer).
 Antworte NUR mit JSON in genau dieser Form:
-{"genre":"kurzes Genre auf Deutsch","style":"grundstimmung","note":"ein kurzer deutscher Satz, wie du den Text vortragen lässt","lines":[[0,"narr",1,1,300,"n"]]}
-Jede Zeile in lines: [Satznummer, Stimmung, rate, pitch, pause, role]. Eine Zeile für jeden Satz von ${st} bis ${Math.min(total, st+CH)-1}.
+{"genre":"kurzes Genre auf Deutsch","style":"grundstimmung","note":"ein kurzer deutscher Satz, wie du den Text vortragen lässt",${d.cast ? "" : '"narrator":"f oder m","voice":"Name der Stimme","tempo":1,"why":"ein kurzer deutscher Satz, warum diese Stimme passt",'}"lines":[[0,"narr",1,1,300,"n"]]}
+Jede Zeile in lines: [Satznummer, Stimmung, rate, pitch, pause, role]. Eine Zeile für jeden Satz von ${st} bis ${Math.min(total, st+CH)-1}.${castAsk}
 
 Text:
 ${list}`;
-      const r = await sample.json(prompt, {signal: analysing.signal, modelTier: "default", effort: "low"});
+      const r = await directorJson(prompt, analysing.signal);
       if(cur !== doc || d.hash !== hashText(doc.text || "")) break;
       if(r && Array.isArray(r.lines)){
         r.lines.forEach(l => { if(Array.isArray(l) && Number.isInteger(+l[0])) d.lines[+l[0]] = l; });
         if(!d.genre && r.genre){ d.genre = String(r.genre).slice(0, 60); d.note = String(r.note || "").slice(0, 200); if(STYLES[r.style]) d.style = r.style; }
+        if(!d.cast && /^[fm]$/.test(r.narrator)){
+          d.cast = {gender: r.narrator, voice: String(r.voice || "").replace(/[^A-Za-z]/g, ""), tempo: clamp(+r.tempo || 1, 0.85, 1.15), why: String(r.why || "").slice(0, 200)};
+          if(applyCast(manual) && playing && aiVoices()) setTimeout(() => play(idx), 0);
+        }
         d.done = Object.keys(d.lines).length;
         saveDocs(); applyDirection();
       }
     }
     showStatus(d.genre ? "Vortrag geplant: " + d.genre + "." : "");
   }catch(e){
-    if(e && e.code === "no_key"){ showStatus("Für die KI-Regie trage in den Einstellungen deinen Claude-API-Schlüssel ein. Bis dahin nutze ich die einfache Automatik.", true); return; }
+    if(e && e.code === "no_key"){ showStatus("Für die Textanalyse trage in den Einstellungen deinen Claude- oder Gemini-Schlüssel ein. Bis dahin nutze ich die einfache Automatik.", true); return; }
     const m = {not_granted:"Die KI-Regie ist nicht erlaubt. Ich nutze die einfache Automatik.", rate_limited:"Gerade zu viele KI-Anfragen. Ich nutze vorerst die einfache Automatik.", cancelled:""}[e && e.code];
     if(m !== "") showStatus(m || "Die KI-Regie hat nicht geklappt. Ich nutze die einfache Automatik.", true);
   }finally{ analysing = null; showDirection(); }
+}
+async function analyseNow(again){
+  if(analysing) return;
+  if(settings.style !== "auto"){ settings.style = "auto"; saveSettings(); }
+  if(again || (validDir() && !validDir().cast)) cur.dir = null;
+  else if(validDir()) applyCast(true);
+  await analyse(true);
+  render();
 }
 function applyDirection(){
   document.querySelectorAll(".s").forEach(el => { el.dataset.m = getDir(+el.dataset.i).mood; });
@@ -377,8 +561,19 @@ function showDirection(){
   box.hidden = false;
   if(settings.style === "auto"){
     if(d && d.genre) box.innerHTML = "<span>✦</span><span></span>", box.lastChild.textContent = "", box.lastChild.append(Object.assign(document.createElement("b"), {textContent: d.genre}), " · " + (d.note || STYLES[d.style].label) + (d.done < Math.min(segs.length, 600) ? ` (${d.done} von ${segs.length} Sätzen geplant)` : ""));
-    else box.textContent = sample ? "Automatisch: Beim Abspielen liest die KI den Text und passt Tempo, Betonung, Pausen und Stimmen für wörtliche Rede an. Bis dahin klingt es nach „" + STYLES[detectStyle(cur.text||"")].label + "“." : "Automatisch: Die App erkennt die Stimmung am Text („" + STYLES[detectStyle(cur.text||"")].label + "“). Die genauere KI-Regie gibt es, wenn du die App in claude.ai öffnest.";
+    else box.textContent = canDirect() ? "Automatisch: Beim Abspielen liest die KI den Text und passt Tempo, Betonung, Pausen und Stimmen für wörtliche Rede an. Bis dahin klingt es nach „" + STYLES[detectStyle(cur.text||"")].label + "“." : "Automatisch: Die App erkennt die Stimmung am Text („" + STYLES[detectStyle(cur.text||"")].label + "“). Für die genaue KI-Analyse trage in den Einstellungen einen Claude- oder Gemini-Schlüssel ein.";
+    if(d && d.cast){
+      const c = d.cast, el = document.createElement("span"); el.className = "cast";
+      el.textContent = (c.gender === "f" ? "Passende Sprecherin: " : "Passender Sprecher: ") + geminiLabel(c.voice) + (c.tempo < 0.97 ? " · etwas ruhiger" : c.tempo > 1.03 ? " · etwas zügiger" : "") + (c.why ? " · " + c.why : "");
+      (box.lastChild && box.lastChild.nodeType === 1 && box.children.length > 1 ? box.lastChild : box).append(el);
+    }
   } else box.textContent = "Vortrag: " + STYLES[settings.style].label + ". Satzzeichen, Fragen und wörtliche Rede werden trotzdem natürlich betont.";
+  if(canDirect() && !analysing){
+    const b = document.createElement("button"); b.className = "chip an"; b.type = "button";
+    b.textContent = d && d.cast ? "✦ Neu analysieren" : "✦ Text analysieren";
+    b.onclick = () => analyseNow(!!(d && d.cast));
+    box.append(b);
+  }
 }
 
 // ---------- text segmentation ----------
@@ -411,7 +606,7 @@ function segment(text){
 
 function render(){
   const r = segment(cur.text || "");
-  paras = r.ps; segs = r.out;
+  paras = r.ps; segs = r.out; buildCum();
   if(idx >= segs.length) idx = 0;
   const reader = $("reader");
   reader.textContent = "";
@@ -434,6 +629,24 @@ function render(){
   mark(); showDirection();
 }
 
+// listening time is estimated from characters (about 14.5 per second at 1×)
+let cumChars = [0];
+function buildCum(){ cumChars = [0]; segs.forEach(sg => cumChars.push(cumChars[cumChars.length-1] + sg.text.length + 1)); }
+const fmtTime = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+function updateTimes(){
+  if(cumChars.length !== segs.length + 1) buildCum();
+  const cps = 14.5 * settings.rate, total = cumChars[segs.length] || 0, at = cumChars[Math.min(idx, segs.length)] || 0;
+  $("tNow").textContent = fmtTime(at / cps);
+  $("tLeft").textContent = total ? "−" + fmtTime((total - at) / cps) : "";
+  $("prog").setAttribute("aria-valuenow", total ? Math.round(at / total * 100) : 0);
+}
+function seekTo(frac){
+  if(!segs.length) return;
+  if(cumChars.length !== segs.length + 1) buildCum();
+  const target = frac * cumChars[segs.length]; let n = 0;
+  while(n < segs.length - 1 && cumChars[n + 1] <= target) n++;
+  if(playing) play(n); else { idx = n; mark("force"); }
+}
 function mark(scroll){
   document.querySelectorAll(".s.on").forEach(e => e.classList.remove("on"));
   document.querySelectorAll(".s").forEach(e => e.classList.toggle("done", playing && +e.dataset.i < idx));
@@ -448,6 +661,7 @@ function mark(scroll){
   $("gF").classList.toggle("talking", talker === "f"); $("gM").classList.toggle("talking", talker === "m");
   if(playing && segs[idx]){ const m = getDir(idx).mood; $("voiceLine").dataset.mood = (STYLES[m] || STYLES.narr).label; } else delete $("voiceLine").dataset.mood;
   $("progBar").style.width = segs.length ? ((idx + (playing?1:0)) / segs.length * 100) + "%" : "0";
+  updateTimes();
   if(cur.pos !== idx){ cur.pos = idx; saveDocs(); }
 }
 
@@ -489,9 +703,52 @@ function pickDeviceVoice(g, avoid){
 
 const CLAUDE_VOICES = [["airy","Airy, hell und leicht"],["glassy","Glassy, klar"],["buttery","Buttery, weich und warm"],["rounded","Rounded, ruhig und tief"]];
 
+// Gemini's prebuilt voices, sorted by how well they suit reading aloud
+const GEMINI_VOICES = {
+  f: [["Sulafat","Warm und herzlich"],["Achernar","Weich und sanft"],["Vindemiatrix","Gütig und ruhig"],["Gacrux","Reif und erfahren"],["Despina","Geschmeidig"],["Aoede","Locker und luftig"],["Kore","Klar und bestimmt"],["Erinome","Deutlich und klar"],["Callirrhoe","Entspannt"],["Leda","Jugendlich"],["Zephyr","Hell und strahlend"],["Autonoe","Hell und freundlich"],["Laomedeia","Fröhlich und munter"],["Pulcherrima","Direkt und nach vorn"]],
+  m: [["Algieba","Geschmeidig und warm"],["Charon","Erzählend, informativ"],["Schedar","Ausgeglichen und ruhig"],["Iapetus","Klar und deutlich"],["Sadaltager","Kundig, wie ein Dozent"],["Rasalgethi","Sachlich, informativ"],["Achird","Freundlich"],["Umbriel","Entspannt"],["Enceladus","Hauchig, nah"],["Algenib","Rau und kernig"],["Orus","Fest und bestimmt"],["Alnilam","Kraftvoll"],["Puck","Munter und frisch"],["Fenrir","Aufgeregt, lebhaft"],["Sadachbia","Lebendig"],["Zubenelgenubi","Lässig"]]
+};
+// the narrator's voice: chosen by hand, or automatically from the text analysis and the genre
+function narratorVoice(g){
+  g = g || settings.gender;
+  if(settings.autoCast){
+    const d = validDir(), c = d && d.cast;
+    if(settings.style === "auto" && c && c.gender === g && VT()[g].some(v => v[0] === c.voice)) return c.voice;
+    return ((SV()[activeStyle()] || SV().narr)[g])[0];
+  }
+  return settings[vKey(g)];
+}
+function voiceGenres(name){ const sv = SV(); return Object.keys(sv).filter(k => sv[k].f.includes(name) || sv[k].m.includes(name)).map(k => STYLES[k].label); }
+// natural offline voices (Supertonic 3 on the phone): five women, five men
+const NV_VOICES = {
+  f: [["Lena","Natürlich und ausgeglichen"],["Helene","Tief, ruhig und warm"],["Mara","Sanft, mittlere Stimmlage"],["Sophie","Klar und freundlich"],["Clara","Hell und lebendig"]],
+  m: [["Paul","Ruhig und angenehm"],["Emil","Tief und warm"],["Anton","Tief und sonor"],["Felix","Klar und freundlich"],["Jonas","Hell und jugendlich"]]
+};
+const NV_SID = {Lena:0, Mara:1, Sophie:2, Clara:3, Helene:4, Jonas:5, Anton:6, Paul:7, Felix:8, Emil:9};
+const NV_STYLE_VOICES = {
+  calm:{f:["Helene","Mara","Lena"],m:["Paul","Emil","Felix"]}, narr:{f:["Lena","Helene","Sophie"],m:["Paul","Felix","Emil"]},
+  fact:{f:["Sophie","Lena"],m:["Felix","Paul"]}, action:{f:["Clara","Sophie"],m:["Jonas","Felix"]},
+  tense:{f:["Helene","Lena"],m:["Anton","Emil"]}, horror:{f:["Helene","Mara"],m:["Anton","Emil"]},
+  drama:{f:["Helene","Mara"],m:["Emil","Paul"]}, romance:{f:["Mara","Lena"],m:["Paul","Emil"]},
+  epic:{f:["Helene","Lena"],m:["Anton","Emil"]}, rush:{f:["Clara","Sophie"],m:["Jonas","Felix"]},
+  happy:{f:["Clara","Sophie"],m:["Jonas","Felix"]}, sad:{f:["Mara","Helene"],m:["Emil","Paul"]},
+  kids:{f:["Clara","Mara"],m:["Jonas","Paul"]}
+};
+const isNV = () => settings.engine === "natural";
+const aiVoices = () => settings.engine === "gemini" || isNV();
+const VT = () => isNV() ? NV_VOICES : GEMINI_VOICES;
+const SV = () => isNV() ? NV_STYLE_VOICES : STYLE_VOICES;
+const vKey = g => (isNV() ? "nv" : "gemini") + (g === "f" ? "F" : "M");
+function geminiLabel(name){ for(const g of ["f","m"]){ const v = VT()[g].find(x => x[0] === name); if(v) return v[0] + " · " + v[1]; } return name; }
+
 function fillVoiceSelect(){
   const sel = $("voice"); sel.textContent = "";
-  if(settings.engine === "claude"){
+  $("voiceHint").hidden = settings.engine !== "device";
+  if(aiVoices()){
+    VT()[settings.gender].forEach(([k,l]) => sel.append(new Option(`${settings.gender==="f"?"♀":"♂"} ${k} · ${l}`, k)));
+    sel.prepend(new Option("✦ Automatisch passend zum Text (" + narratorVoice() + ")", ""));
+    sel.value = settings.autoCast ? "" : settings[vKey(settings.gender)];
+  }else if(settings.engine === "claude"){
     CLAUDE_VOICES.forEach(([k,l]) => { const o = new Option(l, k); sel.append(o); });
     sel.value = settings.gender === "f" ? settings.claudeF : settings.claudeM;
   }else{
@@ -505,7 +762,9 @@ function fillVoiceSelect(){
 }
 function updateVoiceLine(){
   let t;
-  if(settings.engine === "claude"){
+  if(aiVoices()){
+    t = (isNV() ? (settings.gender === "f" ? "Vorleserin: " : "Vorleser: ") : (settings.gender === "f" ? "KI-Vorleserin: " : "KI-Vorleser: ")) + geminiLabel(narratorVoice()) + (settings.autoCast ? " ✦" : "");
+  }else if(settings.engine === "claude"){
     const k = settings.gender === "f" ? settings.claudeF : settings.claudeM;
     t = "KI-Stimme: " + (CLAUDE_VOICES.find(x => x[0] === k) || ["",k])[1];
   }else{
@@ -515,6 +774,15 @@ function updateVoiceLine(){
   $("voiceLine").textContent = t;
   $("gF").setAttribute("aria-pressed", settings.gender === "f");
   $("gM").setAttribute("aria-pressed", settings.gender === "m");
+  const gem = aiVoices();
+  $("gF").querySelector(".nm").textContent = gem ? narratorVoice("f") : "Sprecherin";
+  $("gM").querySelector(".nm").textContent = gem ? narratorVoice("m") : "Sprecher";
+  ["f","m"].forEach(g => {
+    const av = $(g === "f" ? "gF" : "gM").querySelector(".av");
+    if(!av.dataset.orig) av.dataset.orig = av.innerHTML;
+    const want = gem ? voiceAvatar(narratorVoice(g), g) : av.dataset.orig;
+    if(av.dataset.cur !== (gem ? narratorVoice(g) : "orig")){ av.innerHTML = want; av.dataset.cur = gem ? narratorVoice(g) : "orig"; }
+  });
   $("bRate").textContent = settings.rate.toFixed(settings.rate*100 % 10 ? 2 : 1).replace(".", ",") + "×";
   $("rateLbl").textContent = "· " + settings.rate.toFixed(2).replace(".", ",") + "×";
 }
@@ -528,6 +796,7 @@ function setPlaying(p){
   document.body.classList.toggle("reading", p);
   if(p) requestWake(); else releaseWake();
   mark(p);
+  if(window.LeselichtNative && LeselichtNative.mediaState){ try{ LeselichtNative.mediaState(p, cur.title || "LeseLight"); }catch(e){} }
 }
 async function requestWake(){ try{ if(navigator.wakeLock && !wakeLock) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){ wakeLock = null; } }
 function releaseWake(){ try{ wakeLock && wakeLock.release(); }catch(e){} wakeLock = null; }
@@ -536,6 +805,8 @@ function stopAll(){
   token++;
   try{ speechSynthesis.cancel(); }catch(e){}
   if(tts){ try{ tts.stop().catch(()=>{}); }catch(e){} }
+  geminiStop();
+  if(NV){ try{ LeselichtNative.nvStop(); }catch(e){} }
 }
 
 function play(from){
@@ -544,8 +815,11 @@ function play(from){
   stopAll();
   const my = token;
   setPlaying(true);
-  if(settings.style === "auto" && sample && (!validDir() || validDir().done < Math.min(segs.length, 600))) analyse();
-  if(settings.engine === "claude" && tts) playClaude(my); else playDevice(my);
+  if(settings.style === "auto" && canDirect() && (!validDir() || validDir().done < Math.min(segs.length, 600))) analyse();
+  applyCast();
+  if(isNV() && NV) playNatural(my);
+  else if(settings.engine === "gemini") playGemini(my);
+  else if(settings.engine === "claude" && tts) playClaude(my); else playDevice(my);
 }
 function pause(){ stopAll(); setPlaying(false); mark("force"); }
 function finish(){ setPlaying(false); idx = 0; mark(); }
@@ -555,19 +829,26 @@ function playDevice(my){
   const speakOne = () => {
     if(my !== token) return;
     if(idx >= segs.length){ finish(); return; }
+    // read several sentences of a paragraph in one go so the voice keeps its flow
+    const d = getDir(idx), group = [idx]; let len = segs[idx].text.length;
+    while(idx + group.length < segs.length){
+      const k = idx + group.length, dk = getDir(k);
+      if(segs[k].p !== segs[idx].p || dk.role !== d.role || len + segs[k].text.length > 320) break;
+      group.push(k); len += segs[k].text.length + 1;
+    }
     mark(true);
-    const u = new SpeechSynthesisUtterance(segs[idx].text);
-    const d = getDir(idx);
+    group.slice(1).forEach(k => { const e = document.querySelector(`.s[data-i="${k}"]`); if(e) e.classList.add("on"); });
+    const u = new SpeechSynthesisUtterance(group.map(k => segs[k].text).join(" "));
     const narrator = pickDeviceVoice();
     let {v, pitch} = narrator;
     if(d.role === "f" || d.role === "m"){ const o = pickDeviceVoice(d.role, d.role === settings.gender ? narrator.v : null); v = o.v; pitch = o.pitch; }
     else if(d.role === "d") pitch *= 1.03;
     if(v) u.voice = v;
     u.lang = v ? v.lang : settings.lang;
-    u.rate = clamp(settings.rate * d.rate, 0.5, 2); u.pitch = clamp(pitch * d.pitch, 0.5, 2);
-    const isParaEnd = !segs[idx+1] || segs[idx+1].p !== segs[idx].p;
-    const wait = d.pause + (isParaEnd ? 350 : 0);
-    u.onend = () => { if(my !== token) return; idx++; setTimeout(speakOne, wait); };
+    u.rate = clamp(settings.rate * (1 + (d.rate - 1) * 0.4), 0.5, 2); u.pitch = clamp(pitch * (1 + (d.pitch - 1) * 0.3), 0.5, 2);
+    const lastK = group[group.length-1], isParaEnd = !segs[lastK+1] || segs[lastK+1].p !== segs[lastK].p;
+    const wait = isParaEnd ? 450 : 120;
+    u.onend = () => { if(my !== token) return; idx = lastK + 1; setTimeout(speakOne, wait); };
     u.onerror = ev => { if(my !== token) return; if(ev.error === "interrupted" || ev.error === "canceled") return; showStatus("Die Stimme wurde unterbrochen (" + ev.error + "). Tippe erneut auf Abspielen.", true); setPlaying(false); };
     speechSynthesis.speak(u);
   };
@@ -597,6 +878,278 @@ function playClaude(my){
   tts.speak(first, opts).catch(fail);
   for(let k = 25; k < lines.length; k += 25) tts.add(lines.slice(k, k+25), opts).catch(fail);
 }
+
+
+// ---------- natural AI narrators (Gemini TTS) ----------
+// Claude plans the delivery (genre, mood, who speaks), Gemini performs it: whole passages at once, so the voice
+// keeps its flow, breathes and phrases like a person instead of starting fresh at every sentence.
+const GEMINI_API = "https://generativelanguage.googleapis.com/v1beta/models/";
+// tried in order until one works; the working one is remembered
+const GEMINI_MODES = [
+  {model:"gemini-3.8-flash-tts", fmt:"meta"},
+  {model:"gemini-3.8-flash-tts", fmt:"prompt"},
+  {model:"gemini-3.1-flash-tts-preview", fmt:"prompt"},
+  {model:"gemini-2.5-flash-preview-tts", fmt:"prompt"}
+];
+const LANG_NAMES = {de:"German", en:"English", fr:"French", es:"Spanish", it:"Italian"};
+function geminiKey(){ try{ return (localStorage.getItem("leselicht.geminikey") || "").trim(); }catch(e){ return ""; } }
+const httpPost = window.__leselichtPost || (async (url, headers, body) => {
+  try{ const r = await fetch(url, {method:"POST", headers, body: JSON.stringify(body)}); return {status: r.status, text: await r.text()}; }
+  catch(e){ return {status: 0, text: String(e && e.message || e)}; }
+});
+function gErr(code, message){ const e = new Error(message); e.code = code; return e; }
+function b64ToBytes(b64){ const bin = atob(b64); const out = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+function pcmToWav(pcm, rate){
+  const h = new DataView(new ArrayBuffer(44)), w = (o, t) => { for(let i = 0; i < 4; i++) h.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, "RIFF"); h.setUint32(4, 36 + pcm.length, true); w(8, "WAVE"); w(12, "fmt "); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+  h.setUint32(24, rate, true); h.setUint32(28, rate * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, "data"); h.setUint32(40, pcm.length, true);
+  return new Blob([h.buffer, pcm], {type: "audio/wav"});
+}
+function geminiBody(fmt, text, style){
+  const voiceName = style.voice;
+  style = Object.assign({}, style, {say: style.say + ". " + HARMONY});
+  if(fmt === "meta") return {
+    contents: [{role: "user", parts: [{text, speech_metadata: {style: style.say}}]}],
+    generationConfig: {responseModalities: ["AUDIO"], speechConfig: {voiceConfig: {voice: voiceName}}}
+  };
+  const lang = LANG_NAMES[settings.lang.slice(0,2)] || "the text's language";
+  return {
+    contents: [{role: "user", parts: [{text: `Read the following ${lang} text aloud exactly as written, word for word, like a skilled human audiobook narrator sitting next to the listener. Delivery: ${style.say}. Do not read these instructions.\n\n${text}`}]}],
+    generationConfig: {responseModalities: ["AUDIO"], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName}}}}
+  };
+}
+const gCache = new Map();
+async function geminiSynth(text, style){
+  const k = geminiKey();
+  if(!k) throw gErr("no_key", "Für die natürlichen KI-Vorleser trage in den Einstellungen deinen Gemini-API-Schlüssel ein.");
+  const ck = style.voice + "|" + style.say + "|h1|" + text;
+  if(gCache.has(ck)) return gCache.get(ck);
+  let start = clamp(+LS.get("geminiMode", 0) || 0, 0, GEMINI_MODES.length - 1), lastMsg = "";
+  for(let m = start, tries = 0; m < GEMINI_MODES.length; ){
+    const mode = GEMINI_MODES[m];
+    const r = await httpPost(GEMINI_API + mode.model + ":generateContent", {"x-goog-api-key": k, "content-type": "application/json"}, geminiBody(mode.fmt, text, style));
+    let data = null; try{ data = JSON.parse(r.text); }catch(e){}
+    const msg = data && data.error && data.error.message || "";
+    if(r.status === 0) throw gErr("offline", "Keine Internetverbindung für die KI-Vorleser.");
+    if(r.status === 401 || r.status === 403 || /API key not valid|API_KEY_INVALID/i.test(msg)) throw gErr("no_key", "Der Gemini-API-Schlüssel wurde nicht akzeptiert. Prüfe ihn in den Einstellungen.");
+    if(r.status === 429 || r.status === 503 || r.status === 500){
+      if(++tries > 2) throw gErr("rate_limited", r.status === 429 ? "Das Kontingent der KI-Vorleser ist gerade aufgebraucht. Warte etwas oder nutze solange die Gerätestimmen." : "Die KI-Vorleser sind gerade überlastet. Versuche es gleich noch einmal.");
+      const wait = (msg.match(/retry in ([\d.]+)s/i) || [])[1];
+      await new Promise(res => setTimeout(res, Math.min(20000, wait ? +wait * 1000 : 2500 * tries)));
+      continue;
+    }
+    const part = data && data.candidates && data.candidates[0] && data.candidates[0].content && (data.candidates[0].content.parts || []).find(p => p.inlineData || p.inline_data);
+    const inline = part && (part.inlineData || part.inline_data);
+    if(r.status < 300 && inline && inline.data){
+      if(m !== start) LS.set("geminiMode", m);
+      const bytes = b64ToBytes(inline.data), mime = inline.mimeType || inline.mime_type || "";
+      const isWav = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46;
+      const blob = isWav ? new Blob([bytes], {type: "audio/wav"}) : pcmToWav(bytes, +((mime.match(/rate=(\d+)/) || [])[1]) || 24000);
+      const url = URL.createObjectURL(blob);
+      gCache.set(ck, url);
+      if(gCache.size > 40){ const [old, u] = gCache.entries().next().value; gCache.delete(old); URL.revokeObjectURL(u); }
+      return url;
+    }
+    // unknown model or request shape: try the next way of asking
+    lastMsg = msg || ("Fehler " + r.status); m++; tries = 0;
+  }
+  LS.set("geminiMode", 0);
+  throw gErr("upstream_error", "Die KI-Vorleser konnten nicht sprechen (" + lastMsg.slice(0, 120) + ").");
+}
+
+function geminiVoiceFor(role){
+  const mine = narratorVoice();
+  if(role !== "f" && role !== "m") return mine;
+  if(role !== settings.gender) return narratorVoice(role);
+  // a character of the narrator's own gender gets a different voice of that gender
+  const alt = VT()[role].map(v => v[0]).filter(v => v !== mine);
+  return role === "f" ? (alt.includes("Kore") ? "Kore" : alt[0]) : (alt.includes("Puck") ? "Puck" : alt[0]);
+}
+// groups sentences into passages with one voice and one mood, ending at paragraph ends where possible
+function geminiChunk(from, first){
+  if(from >= segs.length) return null;
+  const max = first ? 380 : 1000, min = first ? 150 : 350;
+  const d0 = getDir(from), voice = geminiVoiceFor(d0.role), mood = d0.mood;
+  const items = []; let len = 0, i = from;
+  while(i < segs.length){
+    const d = getDir(i);
+    if(items.length && (geminiVoiceFor(d.role) !== voice || (d.mood !== mood && segs[i].p !== segs[i-1].p))) break;
+    if(items.length && len + segs[i].text.length > max) break;
+    items.push(i); len += segs[i].text.length + 1; i++;
+    if(len >= min && segs[i] && segs[i].p !== segs[i-1].p) break;
+  }
+  let text = "";
+  items.forEach((k, n) => { text += (n ? (segs[k].p !== segs[k-1].p ? "\n\n" : " ") : "") + segs[k].text; });
+  const role = d0.role;
+  let say = (STYLES[mood] || STYLES.narr).say;
+  if(role === "f" || role === "m" || role === "d") say += "; this is a character's spoken line, so act it naturally as that person would say it";
+  const last = getDir(items[items.length-1]);
+  return {from, to: items[items.length-1], items, text, style: {voice, say}, pause: Math.min(700, last.pause * 0.4 + (segs[i] && segs[i].p !== segs[i-1].p ? 300 : 0))};
+}
+
+let gAudio = null, gTimer = 0;
+function geminiStop(){
+  clearTimeout(gTimer); clearInterval(gTimer);
+  if(gAudio){ try{ gAudio.pause(); gAudio.removeAttribute("src"); gAudio.load(); }catch(e){} gAudio = null; }
+}
+function geminiFail(my, e){
+  if(my !== token) return;
+  if(e && e.code === "no_gesture"){ showStatus(e.message, true); setPlaying(false); return; }
+  // keep reading: the phone's own voice takes over from the current sentence
+  showStatus(((e && e.message) || "Die KI-Vorleser konnten nicht sprechen.") + " Ich lese mit der Gerätestimme weiter.", true);
+  geminiStop(); playDevice(my);
+}
+function playGemini(my){
+  if(!geminiKey()){ showStatus("Für die natürlichen KI-Vorleser trage in den Einstellungen (Regler oben rechts) deinen kostenlosen Gemini-API-Schlüssel ein.", true); setPlaying(false); $("setPanel").hidden = false; fillVoiceSelect(); return; }
+  // a small look-ahead: the next passages are being recorded while the current one plays
+  const queue = [];
+  const enqueue = () => {
+    while(queue.length < 3){
+      const prev = queue[queue.length-1];
+      const c = geminiChunk(prev ? prev.to + 1 : idx, !prev);
+      if(!c) break;
+      c.url = geminiSynth(c.text, c.style); c.url.catch(() => {});
+      queue.push(c);
+    }
+  };
+  const next = async () => {
+    if(my !== token) return;
+    enqueue();
+    const c = queue.shift();
+    if(!c){ finish(); return; }
+    idx = c.from; mark(true);
+    let url;
+    const slow = setTimeout(() => { if(my === token) showStatus("Der nächste Abschnitt wird eingesprochen …", false, true); }, 1200);
+    try{ url = await c.url; }catch(e){ clearTimeout(slow); geminiFail(my, e); return; }
+    clearTimeout(slow);
+    if(my !== token) return;
+    if($("statusText").textContent.startsWith("Der nächste Abschnitt wird")) showStatus("");
+    enqueue();
+    const a = new Audio(url); gAudio = a;
+    a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true;
+    a.playbackRate = clamp(settings.rate * castTempo(), 0.5, 2);
+    // follow along: sentences are highlighted in proportion to their length
+    const lens = c.items.map(k => segs[k].text.length + 2), total = lens.reduce((x, y) => x + y, 0);
+    const follow = () => {
+      if(my !== token || !a.duration || !isFinite(a.duration)) return;
+      const f = a.currentTime / a.duration * total; let acc = 0, n = 0;
+      while(n < lens.length - 1 && acc + lens[n] < f){ acc += lens[n]; n++; }
+      if(idx !== c.items[n]){ idx = c.items[n]; mark(true); }
+    };
+    clearInterval(gTimer); gTimer = setInterval(follow, 200);
+    a.onended = () => { if(my !== token) return; clearInterval(gTimer); idx = c.to + 1; gTimer = setTimeout(next, c.pause / clamp(settings.rate, 0.5, 2)); };
+    a.onerror = () => { if(my !== token) return; geminiFail(my, gErr("audio", "Die Aufnahme der KI-Vorleserin ließ sich nicht abspielen.")); };
+    a.play().catch(e => { if(my !== token) return; geminiFail(my, gErr("no_gesture", e && e.name === "NotAllowedError" ? "Tippe noch einmal auf Abspielen." : "Die Aufnahme ließ sich nicht abspielen.")); });
+  };
+  next();
+}
+async function geminiPreview(voice, button){
+  const btn = button || $("btnPreview"), old = btn.textContent;
+  const name = typeof voice === "string" ? voice : narratorVoice();
+  const style = activeStyle();
+  const lines = {de: "Hallo, ich bin " + name + ". Ich lese dir deine Texte vor, ganz in Ruhe, so als säße ich direkt neben dir.", en: "Hi, I'm " + name + ". I'll read your texts to you, calmly, as if I were sitting right next to you."};
+  pause(); btn.disabled = true; btn.textContent = button ? "…" : "Einen Moment …";
+  try{
+    const url = await geminiSynth(lines[settings.lang.slice(0,2)] || lines.en, {voice: name, say: (STYLES[style] || STYLES.narr).say});
+    geminiStop(); gAudio = new Audio(url); gAudio.playbackRate = clamp(settings.rate, 0.5, 2); await gAudio.play();
+  }catch(e){ showStatus((e && e.message) || "Probehören hat nicht geklappt.", true); }
+  finally{ btn.disabled = false; btn.textContent = old; }
+}
+
+// ---------- natural offline voices (Supertonic 3 on the phone, no key, no internet after the first download) ----------
+const NV = !!(window.LeselichtNative && LeselichtNative.nvStatus);
+function nvStatus(){ try{ return JSON.parse(LeselichtNative.nvStatus()); }catch(e){ return {state: "missing", progress: 0}; } }
+let nvChunks = [], nvToken = -1, nvWaiting = false;
+function nvUi(){
+  if(!NV) return;
+  const st = nvStatus(), b = $("btnNvLoad");
+  const txt = {
+    missing: "Das Stimmpaket (einmalig etwa " + (st.mb || 129) + " MB, am besten im WLAN) wird beim ersten Vorlesen geladen. Danach liest die App ganz ohne Internet.",
+    downloading: "Stimmpaket wird geladen … " + st.progress + " %",
+    unpacking: "Stimmpaket wird entpackt … " + st.progress + " %",
+    ready: "Bereit. 10 natürliche Stimmen, offline auf diesem Handy.",
+    error: "Laden hat nicht geklappt (" + (st.error || "") + "). Tippe auf „Stimmen laden“, um es nochmal zu versuchen."
+  }[st.state] || "";
+  $("nvInfo").textContent = txt;
+  if(!b.dataset.confirm) b.textContent = st.state === "ready" ? "Stimmpaket löschen" : st.state === "downloading" || st.state === "unpacking" ? "Wird geladen …" : "Stimmen laden";
+  b.disabled = st.state === "downloading" || st.state === "unpacking";
+}
+function nvChunk(from, first){
+  if(from >= segs.length) return null;
+  const max = first ? 200 : 650, min = first ? 60 : 250;
+  const d0 = getDir(from), voice = geminiVoiceFor(d0.role), mood = d0.mood;
+  const items = []; let len = 0, i = from;
+  while(i < segs.length){
+    const d = getDir(i);
+    if(items.length && (geminiVoiceFor(d.role) !== voice || (d.mood !== mood && segs[i].p !== segs[i-1].p))) break;
+    if(items.length && len + segs[i].text.length > max) break;
+    items.push(i); len += segs[i].text.length + 1; i++;
+    if(len >= min && segs[i] && segs[i].p !== segs[i-1].p) break;
+  }
+  const text = items.map(k => segs[k].text).join(" ");
+  const st = STYLES[mood] || STYLES.narr, paraEnd = !segs[i] || segs[i].p !== segs[i-1].p;
+  return {from, to: items[items.length-1], items, text, sid: NV_SID[voice] != null ? NV_SID[voice] : 0,
+    speed: clamp(settings.rate * (1 + (st.rate - 1) * 0.5), 0.6, 1.8), pause: paraEnd ? 450 : 90};
+}
+function playNatural(my){
+  const st = nvStatus();
+  if(st.state !== "ready"){
+    if(st.state !== "downloading" && st.state !== "unpacking") LeselichtNative.nvDownload();
+    nvWaiting = true;
+    showStatus("Die natürlichen Stimmen werden einmalig geladen (etwa " + (st.mb || 129) + " MB). Bis dahin liest die Gerätestimme.", false, true);
+    playDevice(my); return;
+  }
+  nvWaiting = false; nvToken = my; nvChunks = [];
+  for(let c = nvChunk(idx, true); c; c = nvChunk(c.to + 1, false)) nvChunks.push(c);
+  if(!nvChunks.length){ finish(); return; }
+  const lang = settings.lang.slice(0,2);
+  LeselichtNative.nvPlay(JSON.stringify(nvChunks.map((c, k) => ({id: my + ":" + k, text: c.text, sid: c.sid, speed: c.speed, pause: c.pause, steps: 6, lang}))));
+  const slow = setTimeout(() => { if(my === token && playing && idx === nvChunks[0].from) showStatus("Die Stimme bereitet sich vor …", false, true); }, 1500);
+  nvChunks.slow = slow;
+}
+function nvPreview(name, btn){
+  if(!NV) return;
+  const st = nvStatus();
+  if(st.state !== "ready"){ if(st.state !== "downloading" && st.state !== "unpacking") LeselichtNative.nvDownload(); showStatus("Die natürlichen Stimmen werden einmalig geladen (etwa " + (st.mb || 129) + " MB). Danach kannst du sie anhören.", false, true); return; }
+  pause();
+  const lines = {de: "Hallo, ich bin " + name + ". Ich lese dir deine Bücher vor, ganz in Ruhe, so als säße ich direkt neben dir.", en: "Hi, I'm " + name + ". I'll read your books to you, calmly, as if I were sitting right next to you."};
+  LeselichtNative.nvPlay(JSON.stringify([{id: "p:0", text: lines[settings.lang.slice(0,2)] || lines.en, sid: NV_SID[name] || 0, speed: clamp(settings.rate, 0.6, 1.8), steps: 6, lang: settings.lang.slice(0,2)}]));
+}
+window.__leselichtNv = ev => {
+  if(!ev) return;
+  if(ev.t === "dl"){
+    nvUi();
+    if(ev.state === "downloading" || ev.state === "unpacking"){ if(!playing || !$("statusText").textContent || /Stimm/.test($("statusText").textContent)) showStatus((ev.state === "downloading" ? "Natürliche Stimmen werden geladen … " : "Stimmen werden entpackt … ") + ev.progress + " %", false, true); }
+    else if(ev.state === "ready"){ showStatus("Die natürlichen Stimmen sind bereit."); setTimeout(() => { if(/bereit\./.test($("statusText").textContent)) showStatus(""); }, 4000); if(playing && isNV() && nvWaiting){ play(idx); } }
+    else if(ev.state === "error"){ showStatus("Das Stimmpaket konnte nicht geladen werden (" + (ev.error || "") + "). Ich lese mit der Gerätestimme.", true); }
+    return;
+  }
+  const [tok, k] = String(ev.id || "").split(":");
+  if(ev.t === "err" && !ev.id && nvToken === token && playing && isNV()){ fallbackToDevice(ev.msg); return; }
+  if(+tok !== nvToken || nvToken !== token) return;
+  const c = nvChunks[+k]; if(!c) return;
+  if(ev.t === "start"){ clearTimeout(nvChunks.slow); if(/Stimme bereitet/.test($("statusText").textContent)) showStatus(""); idx = c.from; mark(true); }
+  else if(ev.t === "prog"){
+    const lens = c.items.map(j => segs[j].text.length + 2), total = lens.reduce((x, y) => x + y, 0), f = ev.f * total;
+    let acc = 0, n = 0; while(n < lens.length - 1 && acc + lens[n] < f){ acc += lens[n]; n++; }
+    if(idx !== c.items[n]){ idx = c.items[n]; mark(true); }
+  }
+  else if(ev.t === "end"){ idx = c.to + 1; if(+k === nvChunks.length - 1) finish(); }
+  else if(ev.t === "err") fallbackToDevice(ev.msg);
+};
+function fallbackToDevice(msg){
+  if(!playing) return;
+  try{ LeselichtNative.nvStop(); }catch(e){}
+  showStatus("Die natürliche Stimme hatte ein Problem" + (msg && msg !== "not_ready" ? " (" + String(msg).slice(0, 80) + ")" : "") + ". Ich lese mit der Gerätestimme weiter.", true);
+  nvToken = -1; playDevice(token);
+}
+// notification, lock screen and headset buttons
+window.__leselichtMedia = cmd => {
+  if(cmd === "play"){ if(!playing) play(); }
+  else if(cmd === "pause"){ if(playing) pause(); }
+  else if(cmd === "next") jump(1);
+  else if(cmd === "prev") jump(-1);
+};
 
 function jump(d){
   if(!segs.length) return;
@@ -712,14 +1265,27 @@ async function ocrImages(images, title){
 // ---------- library ----------
 function renderLib(){
   const ul = $("libList"); ul.textContent = "";
-  docs.slice().sort((a,b) => b.updated - a.updated).forEach(d => {
-    const li = document.createElement("li");
+  const q = ($("libSearch").value || "").trim().toLowerCase();
+  $("libCount").textContent = docs.length;
+  docs.slice().sort((a,b) => b.updated - a.updated).filter(d => !q || ((d.title || "") + " " + (d.text || "").slice(0, 5000)).toLowerCase().includes(q)).forEach(d => {
+    const li = document.createElement("li"); if(d.id === cur.id) li.className = "cur";
+    // a tiny page preview drawn from the text itself
+    const th = document.createElement("div"); th.className = "thumb"; th.setAttribute("aria-hidden", "true");
+    const body = (d.text || "").trim();
+    if(body){ th.append(Object.assign(document.createElement("b"), {textContent: d.title || ""}), Object.assign(document.createElement("p"), {textContent: body.slice(0, 320)})); }
+    else { th.classList.add("empty"); th.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></svg>'; }
+    th.onclick = () => open();
     const t = document.createElement("div"); t.className = "t"; t.tabIndex = 0; t.setAttribute("role","button");
-    const b = document.createElement("b"); b.textContent = (d.id === cur.id ? "▸ " : "") + (d.title || "Ohne Titel");
+    const b = document.createElement("b"); b.textContent = d.title || "Ohne Titel";
     const s = document.createElement("span");
-    const w = (d.text||"").trim().split(/\s+/).filter(Boolean).length;
-    s.textContent = `${w.toLocaleString("de-DE")} Wörter · ${new Date(d.updated).toLocaleDateString("de-DE", {day:"numeric", month:"short"})}`;
-    t.append(b, s);
+    const kb = new Blob([d.text || ""]).size / 1024;
+    const sentences = Math.max(1, (body.match(/[.!?…]+["“”»«)]*(\s|$)/g) || []).length);
+    const done = clamp((d.pos || 0) / sentences, 0, 1);
+    const mins = Math.max(1, Math.round(body.length / (14.5 * settings.rate) / 60 * (1 - done)));
+    s.append((kb < 1000 ? kb.toFixed(kb < 10 ? 1 : 0).replace(".", ",") + " KB" : (kb/1024).toFixed(1).replace(".", ",") + " MB") + " · " + new Date(d.updated).toLocaleDateString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric"}));
+    if(body) s.append(" · ", Object.assign(document.createElement("em"), {textContent: (done > 0 ? "noch " : "") + mins + " Min."}));
+    const lp = document.createElement("i"); lp.className = "lp"; const lpi = document.createElement("i"); lpi.style.width = (done * 100) + "%"; lp.append(lpi);
+    t.append(b, s); if(done > 0) t.append(lp);
     const open = () => { pause(); cur = d; idx = d.pos || 0; saveDocs(); render(); renderLib(); $("libPanel").hidden = true; mark("force"); };
     t.onclick = open; t.onkeydown = e => { if(e.key === "Enter") open(); };
     const del = document.createElement("button"); del.className = "iconbtn"; del.setAttribute("aria-label", "Löschen: " + d.title);
@@ -728,7 +1294,7 @@ function renderLib(){
       if(del.dataset.confirm){ docs = docs.filter(x => x !== d); if(!docs.length) docs = [Object.assign({}, SAMPLE, {updated: Date.now()})]; if(cur === d){ pause(); cur = docs[0]; idx = cur.pos || 0; render(); } saveDocs(); renderLib(); }
       else { del.dataset.confirm = "1"; del.style.color = "#c0563a"; del.title = "Nochmal tippen zum Löschen"; setTimeout(() => { delete del.dataset.confirm; del.style.color = ""; }, 3000); }
     };
-    li.append(t, del); ul.append(li);
+    li.append(th, t, del); ul.append(li);
   });
 }
 
@@ -781,7 +1347,13 @@ function syncSettingsUI(){
   document.documentElement.style.setProperty("--read-size", settings.size + "rem");
   const claudeOpt = $("engine").querySelector('option[value="claude"]');
   claudeOpt.disabled = !tts;
-  $("engineHint").textContent = window.LeselichtNative
+  $("geminiRow").hidden = settings.engine !== "gemini";
+  $("nvRow").hidden = !isNV(); $("optNatural").hidden = !NV; $("optNatural").disabled = !NV; nvUi();
+  $("engineHint").textContent = isNV()
+    ? "Natürliche Stimmen: Eine neuronale Stimme liest direkt auf deinem Handy vor, ruhig und im Fluss, ohne Internet und ohne Schlüssel. Beim ersten Mal wird das Stimmpaket einmalig geladen."
+    : settings.engine === "gemini"
+    ? "Natürliche KI-Vorleser: Eine KI-Stimme liest ganze Absätze im Fluss, wie ein Mensch, der neben dir sitzt. Unten tippst du auf Sprecherin oder Sprecher, über dem Text wählst du den Stil (Angenehm, Sachlich, Action, Thriller, Drama, Hektisch …). Braucht Internet."
+    : window.LeselichtNative
     ? "In der Android-App liest die Sprachausgabe deines Handys vor. Am natürlichsten klingen Stimmen mit „Premium“ im Namen. Über „Handy-Stimmen verwalten“ kannst du weitere hochwertige Stimmen laden."
     : tts
     ? "KI-Stimmen klingen besonders natürlich. Sie laufen über dein Claude-Konto und brauchen Internet."
@@ -834,25 +1406,128 @@ $("bRate").onclick = () => {
   const i = RATES.findIndex(r => r > settings.rate + 0.001);
   settings.rate = RATES[i < 0 ? 0 : i]; saveSettings(); syncRate();
 };
-function syncRate(){ $("rateIn").value = settings.rate; updateVoiceLine(); render(); if(playing){ if(settings.engine === "claude" && tts){ tts.setRate(settings.rate).catch(()=>{}); } else play(idx); } }
+function syncRate(){ $("rateIn").value = settings.rate; updateVoiceLine(); render(); if(playing){ if(isNV() && NV){ play(idx); } else if(settings.engine === "gemini"){ if(gAudio) gAudio.playbackRate = clamp(settings.rate * castTempo(), 0.5, 2); } else if(settings.engine === "claude" && tts){ tts.setRate(settings.rate).catch(()=>{}); } else play(idx); } }
 $("rateIn").oninput = () => { settings.rate = +$("rateIn").value; saveSettings(); updateVoiceLine(); };
 $("rateIn").onchange = syncRate;
-function setGender(g){ settings.gender = g; saveSettings(); fillVoiceSelect(); if(playing) play(idx); }
-$("gF").onclick = () => setGender("f");
+const VOICE_TITLES = {
+  Lena:"Natürliche Erzählerin", Helene:"Ruhige Abendstimme", Mara:"Sanfte Vorleserin", Sophie:"Klare Sprecherin", Clara:"Lebendige Stimme",
+  Paul:"Ruhiger Erzähler", Emil:"Warme, tiefe Stimme", Anton:"Sonorer Erzähler", Felix:"Klarer Sprecher", Jonas:"Junge, frische Stimme",
+  Sulafat:"Warme Erzählerin", Achernar:"Sanfte Nachtstimme", Vindemiatrix:"Gütige Vorleserin", Gacrux:"Erfahrene Erzählerin", Despina:"Geschmeidige Romanstimme", Aoede:"Leichte, lockere Stimme", Kore:"Klare Krimi-Sprecherin", Erinome:"Deutliche Sachbuchstimme", Callirrhoe:"Entspannte Plauderin", Leda:"Junge, frische Stimme", Zephyr:"Strahlende Action-Stimme", Autonoe:"Helle, freundliche Stimme", Laomedeia:"Fröhliche Märchenstimme", Pulcherrima:"Direkte Moderatorin",
+  Algieba:"Warmer Erzähler", Charon:"Ruhiger Krimi-Erzähler", Schedar:"Ausgeglichene Abendstimme", Iapetus:"Klarer Sprecher", Sadaltager:"Kundiger Dozent", Rasalgethi:"Sachlicher Moderator", Achird:"Freundlicher Begleiter", Umbriel:"Entspannter Erzähler", Enceladus:"Flüsternde Gruselstimme", Algenib:"Raue, kernige Stimme", Orus:"Feste Thriller-Stimme", Alnilam:"Kraftvolle Heldenstimme", Puck:"Munterer Geschichtenerzähler", Fenrir:"Aufgeregte Action-Stimme", Sadachbia:"Lebendige Stimme", Zubenelgenubi:"Lässiger Kumpel"
+};
+// small illustrated portraits in the app's own style, varied per voice
+function voiceAvatar(name, g){
+  let h = 2166136261; for(const ch of name){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const pick = (arr, k) => arr[(h >>> k) % arr.length];
+  const bg = pick(g === "f" ? ["#f3d9c6","#e9d3e6","#f1e2b8","#d8e6d3","#f0cfc8"] : ["#cfe1e4","#d6dcef","#dfe5cf","#e4d6c8","#cde3dc"], 1);
+  const skin = pick(["#f1c6a4","#e8b892","#d9a07e","#c98b6b","#a8714f","#8a5a3c"], 4);
+  const hair = /Gacrux|Vindemiatrix|Sadaltager|Rasalgethi/.test(name) ? "#9a9a9a" : pick(["#2b1d16","#4a2e22","#6b4a2e","#a0703f","#c9a06a","#1f2a33","#7b3f2a"], 7);
+  const shirt = pick(["#3f6b78","#c98b6b","#6f8f5a","#8a6bb0","#b5654a","#2f6f69"], 10);
+  const longHair = g === "f" ? `<path d="M18 30c-1 9 0 17-4 23 5 0 8-3 8-7zM46 30c1 9 0 17 4 23-5 0-8-3-8-7z" fill="${hair}"/>` : "";
+  const top = g === "f" ? `<path d="M19 31c1-10 7-15 13-15 8 0 13 5 13 13-7-1-12-4-15-8-2 5-6 8-11 10z" fill="${hair}"/>` : (h % 3 ? `<path d="M20 29c-1-9 5-14 12-14 8 0 13 4 12 14-2-4-3-6-4-7-5 2-12 2-17-1-1 2-2 5-3 8z" fill="${hair}"/>` : `<path d="M21 26c2-7 7-10 11-10s9 3 11 10c-3-3-7-4-11-4s-8 1-11 4z" fill="${hair}"/>`);
+  const beard = g === "m" && (h >>> 12) % 3 === 0 ? `<path d="M22 34c0 8 5 11 10 11s10-3 10-11c-1 4-3 6-5 6-2-1-3-1-5-1s-3 0-5 1c-2 0-4-2-5-6z" fill="${hair}" opacity=".85"/>` : "";
+  const glasses = (h >>> 15) % 4 === 0 ? `<circle cx="27.5" cy="32" r="3.2" fill="none" stroke="#2b2b2b" stroke-width="1"/><circle cx="36.5" cy="32" r="3.2" fill="none" stroke="#2b2b2b" stroke-width="1"/><path d="M30.7 32h2.6" stroke="#2b2b2b" stroke-width="1"/>` : "";
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${bg}"/>${longHair}<path d="M9 64c1-10 10-15 23-15s22 5 23 15z" fill="${shirt}"/><path d="M27 42h10v8c-2 2-8 2-10 0z" fill="${skin}" opacity=".9"/><ellipse cx="32" cy="32" rx="11" ry="13" fill="${skin}"/>${top}${beard}<circle cx="27.5" cy="32.5" r="1.3" fill="#2b1d16"/><circle cx="36.5" cy="32.5" r="1.3" fill="#2b1d16"/>${glasses}<path class="mouth" d="M29 39q3 2 6 0" stroke="#7d3f2c" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+}
+let vFilter = "all";
+function renderVoiceSheet(){
+  const g = settings.gender, list = $("vList"); list.textContent = "";
+  $("sgF").setAttribute("aria-pressed", g === "f"); $("sgM").setAttribute("aria-pressed", g === "m");
+  const favs = settings.favVoices || [];
+  // collections: favourites and one per genre
+  const cols = $("vCols"); cols.textContent = "";
+  [["all","Alle"],["fav","♥ Meine Stimmen"]].concat(Object.keys(SV()).map(k => [k, STYLES[k].label])).forEach(([k, l]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "mood"; b.textContent = l; b.setAttribute("aria-pressed", vFilter === k);
+    b.onclick = () => { vFilter = k; renderVoiceSheet(); }; cols.append(b);
+  });
+  const q = ($("vSearch").value || "").trim().toLowerCase();
+  const chosen = settings.autoCast ? null : settings[vKey(g)];
+  if(vFilter === "all" && !q){
+    const r = document.createElement("div"); r.className = "vrow"; r.setAttribute("role", "radio"); r.setAttribute("aria-checked", settings.autoCast); r.tabIndex = 0;
+    const t = document.createElement("div"); t.className = "t";
+    t.append(Object.assign(document.createElement("b"), {textContent: "✦ Automatisch passend zum Text"}), Object.assign(document.createElement("small"), {textContent: "Jetzt: " + narratorVoice(g) + " · " + (VOICE_TITLES[narratorVoice(g)] || "") + " · für " + (STYLES[activeStyle()] || STYLES.narr).label}));
+    r.append(t); r.onclick = () => pickVoice(""); r.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pickVoice(""); } };
+    list.append(r);
+  }
+  const SVx = SV();
+  let shown = VT()[g].filter(([name, desc]) => {
+    if(vFilter === "fav" && !favs.includes(name)) return false;
+    if(SVx[vFilter] && !SVx[vFilter][g].includes(name)) return false;
+    if(q && !(name + " " + desc + " " + (VOICE_TITLES[name] || "") + " " + voiceGenres(name).join(" ")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if(SVx[vFilter]) shown.sort((a, b) => SVx[vFilter][g].indexOf(a[0]) - SVx[vFilter][g].indexOf(b[0]));
+  else shown.sort((a, b) => favs.includes(b[0]) - favs.includes(a[0]));
+  if(!shown.length){ list.append(Object.assign(document.createElement("p"), {className: "hint", textContent: vFilter === "fav" ? "Noch keine Lieblingsstimmen. Tippe bei einer Stimme auf das Herz." : "Keine Stimme gefunden."})); }
+  shown.forEach(([name, desc]) => {
+    const c = document.createElement("div"); c.className = "vcard"; c.setAttribute("aria-current", chosen === name);
+    const av = document.createElement("div"); av.className = "vav"; av.innerHTML = voiceAvatar(name, g);
+    const t = document.createElement("div"); t.className = "t";
+    t.append(Object.assign(document.createElement("b"), {textContent: VOICE_TITLES[name] || name}), Object.assign(document.createElement("small"), {textContent: name + " · " + desc}));
+    const pills = document.createElement("div"); pills.className = "pills";
+    voiceGenres(name).slice(0, 3).forEach(l => pills.append(Object.assign(document.createElement("span"), {className: "pill", textContent: l})));
+    t.append(pills);
+    const act = document.createElement("div"); act.className = "vact";
+    const fav = document.createElement("button"); fav.type = "button"; fav.className = "heart"; fav.setAttribute("aria-pressed", favs.includes(name)); fav.setAttribute("aria-label", name + " als Lieblingsstimme"); fav.textContent = favs.includes(name) ? "♥" : "♡";
+    fav.onclick = () => { const f = settings.favVoices = (settings.favVoices || []).filter(x => x !== name); if(!favs.includes(name)) f.push(name); saveSettings(); renderVoiceSheet(); };
+    const pv = document.createElement("button"); pv.type = "button"; pv.className = "pv"; pv.textContent = "▶"; pv.setAttribute("aria-label", name + " anhören"); pv.onclick = () => isNV() ? nvPreview(name, pv) : geminiPreview(name, pv);
+    const use = document.createElement("button"); use.type = "button"; use.className = "use"; use.textContent = chosen === name ? "✓ Aktiv" : "Wählen"; use.onclick = () => pickVoice(name);
+    act.append(fav, pv, use);
+    c.append(av, t, act); list.append(c);
+  });
+}
+function pickVoice(name){
+  if(name){ settings[vKey(settings.gender)] = name; settings.autoCast = false; }
+  else settings.autoCast = true;
+  $("autoCast").checked = settings.autoCast;
+  saveSettings(); fillVoiceSelect(); renderVoiceSheet(); showDirection();
+  if(playing) play(idx);
+}
+function openVoiceSheet(){
+  if(!aiVoices()){ $("setPanel").hidden = false; $("libPanel").hidden = true; fillVoiceSelect(); $("setPanel").scrollIntoView({behavior: "smooth"}); return; }
+  renderVoiceSheet(); $("voiceSheet").hidden = false; $("sheetBg").hidden = false;
+}
+function closeVoiceSheet(){ $("voiceSheet").hidden = true; $("sheetBg").hidden = true; }
+$("bVoices").onclick = openVoiceSheet;
+$("vSearch").oninput = () => renderVoiceSheet();
+$("libSearch").oninput = () => renderLib();
+// player: tap or drag on the timeline to jump, night mode, smaller player
+(() => {
+  const el = $("prog"); let drag = false;
+  const at = e => { const r = el.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1); };
+  el.addEventListener("pointerdown", e => { drag = true; el.setPointerCapture(e.pointerId); $("progBar").style.width = at(e) * 100 + "%"; });
+  el.addEventListener("pointermove", e => { if(drag) $("progBar").style.width = at(e) * 100 + "%"; });
+  el.addEventListener("pointerup", e => { if(!drag) return; drag = false; seekTo(at(e)); });
+  el.addEventListener("keydown", e => { if(e.key === "ArrowRight"){ e.preventDefault(); jump(1); } if(e.key === "ArrowLeft"){ e.preventDefault(); jump(-1); } });
+})();
+function applyTheme(){ if(settings.theme) document.documentElement.dataset.theme = settings.theme; else delete document.documentElement.dataset.theme; }
+$("bTheme").onclick = () => {
+  const dark = settings.theme ? settings.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  settings.theme = dark ? "light" : "dark"; saveSettings(); applyTheme();
+};
+function applyMini(){ document.body.classList.toggle("mini", !!settings.mini); $("bHide").textContent = settings.mini ? "⌃" : "⌄"; $("bHide").setAttribute("aria-label", settings.mini ? "Player vergrößern" : "Player verkleinern"); }
+$("bHide").onclick = () => { settings.mini = !settings.mini; saveSettings(); applyMini(); };
+applyTheme(); applyMini();
+$("sheetClose").onclick = closeVoiceSheet; $("sheetBg").onclick = closeVoiceSheet;
+$("sgF").onclick = () => { setGender("f"); renderVoiceSheet(); };
+$("sgM").onclick = () => { setGender("m"); renderVoiceSheet(); };
+function setGender(g){ settings.gender = g; const dd = validDir(); if(dd){ dd.castDone = true; saveDocs(); } saveSettings(); fillVoiceSelect(); if(playing) play(idx); }
+$("gF").onclick = () => { if(settings.gender === "f" && aiVoices()) openVoiceSheet(); else setGender("f"); };
 $("moods").addEventListener("click", e => {
   const b = e.target.closest(".mood"); if(!b) return;
-  settings.style = b.dataset.style; saveSettings();
+  settings.style = b.dataset.style; saveSettings(); updateVoiceLine();
   document.querySelectorAll(".s").forEach(el => { el.dataset.m = getDir(+el.dataset.i).mood; });
   showDirection();
   if(settings.style === "auto") analyse();
   if(playing) play(idx);
 });
-$("gM").onclick = () => setGender("m");
-$("engine").onchange = () => { settings.engine = $("engine").value; settings.engineSet = true; saveSettings(); fillVoiceSelect(); if(playing) play(idx); };
+$("gM").onclick = () => { if(settings.gender === "m" && aiVoices()) openVoiceSheet(); else setGender("m"); };
+$("engine").onchange = () => { settings.engine = $("engine").value; settings.engineSet = true; saveSettings(); syncSettingsUI(); if(playing) play(idx); };
 $("lang").onchange = () => { settings.lang = $("lang").value; saveSettings(); fillVoiceSelect(); render(); if(playing) play(idx); };
 $("voice").onchange = () => {
   const v = $("voice").value;
-  if(settings.engine === "claude") settings[settings.gender === "f" ? "claudeF" : "claudeM"] = v;
+  if(aiVoices()){ if(v){ settings[vKey(settings.gender)] = v; settings.autoCast = false; } else settings.autoCast = true; $("autoCast").checked = settings.autoCast; }
+  else if(settings.engine === "claude") settings[settings.gender === "f" ? "claudeF" : "claudeM"] = v;
   else settings[settings.gender === "f" ? "voiceF" : "voiceM"] = v;
   saveSettings(); updateVoiceLine(); if(playing) play(idx);
 };
@@ -875,16 +1550,32 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && playing) requestWake(); });
 
+try{ $("geminiKey").value = geminiKey(); }catch(e){}
+$("geminiKey").onchange = () => {
+  const k = $("geminiKey").value.trim();
+  try{ localStorage.setItem("leselicht.geminikey", k); }catch(e){}
+  LS.set("geminiMode", 0);
+  if(k && settings.engine !== "gemini"){ settings.engine = "gemini"; settings.engineSet = true; saveSettings(); syncSettingsUI(); }
+  showDirection();
+};
+$("btnPreview").onclick = () => geminiPreview();
+$("btnNvPreview").onclick = () => nvPreview(narratorVoice(), $("btnNvPreview"));
+$("btnNvLoad").onclick = () => { const st = nvStatus(); if(st.state === "ready"){ if($("btnNvLoad").dataset.confirm){ LeselichtNative.nvDelete(); delete $("btnNvLoad").dataset.confirm; } else { $("btnNvLoad").dataset.confirm = "1"; $("btnNvLoad").textContent = "Nochmal tippen zum Löschen"; setTimeout(() => { delete $("btnNvLoad").dataset.confirm; nvUi(); }, 3000); } } else LeselichtNative.nvDownload(); };
+$("autoCast").checked = settings.autoCast !== false;
+$("autoCast").onchange = () => { settings.autoCast = $("autoCast").checked; saveSettings(); if(settings.autoCast) applyCast(true); fillVoiceSelect(); showDirection(); };
+
 // ---------- Android app ----------
 if(window.LeselichtNative){
   $("nativeRow").hidden = false;
   try{ $("apiKey").value = localStorage.getItem("leselicht.apikey") || ""; }catch(e){}
-  $("apiKey").onchange = () => { try{ localStorage.setItem("leselicht.apikey", $("apiKey").value.trim()); }catch(e){} };
+  $("apiKey").onchange = () => { try{ localStorage.setItem("leselicht.apikey", $("apiKey").value.trim()); }catch(e){} showDirection(); };
   $("btnTtsSettings").onclick = () => { try{ LeselichtNative.openTtsSettings(); }catch(e){} };
   window.__leselichtImport = (title, text) => { newDoc(text.trim().split(/\s+/).slice(0,6).join(" ") || title, text.trim()); };
 }
 
 // ---------- start ----------
+if(NV && !settings.nvMigrated){ settings.nvMigrated = true; if(settings.engine === "device" || !settings.engineSet){ settings.engine = "natural"; } saveSettings(); }
+if(!NV && settings.engine === "natural"){ settings.engine = "device"; }
 render(); syncSettingsUI(); renderLib();
 
 if(window.claude && claude.use){

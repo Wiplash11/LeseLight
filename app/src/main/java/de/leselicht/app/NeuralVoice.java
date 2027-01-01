@@ -1,0 +1,401 @@
+package de.leselicht.app;
+
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioTrack;
+
+import com.k2fsa.sherpa.onnx.GeneratedAudio;
+import com.k2fsa.sherpa.onnx.GenerationConfig;
+import com.k2fsa.sherpa.onnx.OfflineTts;
+import com.k2fsa.sherpa.onnx.OfflineTtsConfig;
+import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig;
+import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig;
+
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
+import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Natural offline voices: Supertonic 3 (31 languages incl. German, 10 voices) running on the phone via sherpa-onnx.
+ * The model is downloaded once (about 129 MB), after that reading needs no internet and no key.
+ * Passages are synthesised a little ahead of playback and played gap-free through one AudioTrack.
+ */
+public class NeuralVoice {
+
+    public interface Listener { void onEvent(JSONObject ev); }
+
+    static final String MODEL = "sherpa-onnx-supertonic-3-tts-int8-2026-05-11";
+    static final String URL_MODEL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/" + MODEL + ".tar.bz2";
+    static final long MODEL_BYTES = 128774318L;
+
+    private final Context ctx;
+    private final Listener listener;
+    private final File dir;
+    private volatile String state;
+    private volatile int progress = 0;
+    private volatile String error = "";
+    private OfflineTts tts;
+    private final Object ttsLock = new Object();
+    private Session session;
+
+    NeuralVoice(Context ctx, Listener listener) {
+        this.ctx = ctx.getApplicationContext();
+        this.listener = listener;
+        this.dir = new File(this.ctx.getFilesDir(), "voices/" + MODEL);
+        this.state = new File(dir, ".ok").exists() ? "ready" : "missing";
+    }
+
+    // ---------- model download ----------
+
+    synchronized JSONObject status() {
+        JSONObject o = new JSONObject();
+        try { o.put("state", state); o.put("progress", progress); o.put("error", error); o.put("mb", MODEL_BYTES / 1000000); } catch (Exception ignored) { }
+        return o;
+    }
+
+    private void emitStatus() {
+        JSONObject o = status();
+        try { o.put("t", "dl"); } catch (Exception ignored) { }
+        listener.onEvent(o);
+    }
+
+    synchronized void download() {
+        if ("ready".equals(state) || "downloading".equals(state) || "unpacking".equals(state)) { emitStatus(); return; }
+        state = "downloading"; progress = 0; error = "";
+        emitStatus();
+        new Thread(() -> {
+            File tmp = new File(ctx.getCacheDir(), MODEL + ".tar.bz2");
+            try {
+                fetch(tmp);
+                state = "unpacking"; progress = 0; emitStatus();
+                File work = new File(dir.getParentFile(), MODEL + ".part");
+                deleteTree(work);
+                work.mkdirs();
+                unpack(tmp, work);
+                File inner = new File(work, MODEL);
+                if (!new File(inner, "tts.json").exists()) throw new Exception("Modell unvollständig");
+                deleteTree(dir);
+                if (!inner.renameTo(dir)) throw new Exception("Konnte Stimmen nicht speichern");
+                deleteTree(work);
+                new File(dir, ".ok").createNewFile();
+                state = "ready"; progress = 100;
+            } catch (Exception e) {
+                state = "error"; error = String.valueOf(e.getMessage());
+            } finally {
+                tmp.delete();
+            }
+            emitStatus();
+        }, "nv-download").start();
+    }
+
+    private void fetch(File out) throws Exception {
+        long have = out.exists() ? out.length() : 0;
+        HttpURLConnection c = (HttpURLConnection) new URL(URL_MODEL).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(60000);
+        if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
+        int code = c.getResponseCode();
+        // GitHub redirects to its file host; follow by hand if the platform did not
+        for (int i = 0; i < 5 && (code == 301 || code == 302 || code == 303 || code == 307 || code == 308); i++) {
+            String loc = c.getHeaderField("Location");
+            c.disconnect();
+            c = (HttpURLConnection) new URL(loc).openConnection();
+            c.setConnectTimeout(20000);
+            c.setReadTimeout(60000);
+            if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
+            code = c.getResponseCode();
+        }
+        if (code != 200 && code != 206) throw new Exception("Download fehlgeschlagen (" + code + ")");
+        boolean append = code == 206;
+        if (!append) have = 0;
+        long total = have + Math.max(0, c.getContentLengthLong());
+        if (total <= have) total = MODEL_BYTES;
+        try (InputStream in = new BufferedInputStream(c.getInputStream()); OutputStream os = new FileOutputStream(out, append)) {
+            byte[] buf = new byte[65536];
+            int n; long done = have; int last = -1;
+            while ((n = in.read(buf)) > 0) {
+                os.write(buf, 0, n); done += n;
+                int p = (int) (done * 100 / total);
+                if (p != last) { last = p; progress = p; emitStatus(); }
+            }
+        } finally { c.disconnect(); }
+    }
+
+    private void unpack(File tarBz2, File into) throws Exception {
+        long total = tarBz2.length(), read = 0; int last = -1;
+        try (FileInputStream fis = new FileInputStream(tarBz2);
+             CountingStream cs = new CountingStream(new BufferedInputStream(fis));
+             TarArchiveInputStream tar = new TarArchiveInputStream(new BZip2CompressorInputStream(cs))) {
+            TarArchiveEntry e;
+            byte[] buf = new byte[65536];
+            String base = into.getCanonicalPath() + File.separator;
+            while ((e = tar.getNextTarEntry()) != null) {
+                File f = new File(into, e.getName());
+                if (!f.getCanonicalPath().startsWith(base)) continue;
+                if (e.isDirectory()) { f.mkdirs(); continue; }
+                f.getParentFile().mkdirs();
+                try (OutputStream os = new FileOutputStream(f)) {
+                    int n;
+                    while ((n = tar.read(buf)) > 0) {
+                        os.write(buf, 0, n);
+                        int p = (int) (cs.count * 100 / total);
+                        if (p != last) { last = p; progress = p; emitStatus(); }
+                    }
+                }
+            }
+        }
+    }
+
+    private static class CountingStream extends java.io.FilterInputStream {
+        volatile long count = 0;
+        CountingStream(InputStream in) { super(in); }
+        @Override public int read() throws java.io.IOException { int r = super.read(); if (r >= 0) count++; return r; }
+        @Override public int read(byte[] b, int off, int len) throws java.io.IOException { int r = super.read(b, off, len); if (r > 0) count += r; return r; }
+    }
+
+    private static void deleteTree(File f) {
+        if (f == null || !f.exists()) return;
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        f.delete();
+    }
+
+    synchronized void deleteModel() {
+        stop();
+        synchronized (ttsLock) { if (tts != null) { tts.release(); tts = null; } }
+        deleteTree(dir);
+        state = "missing"; progress = 0;
+        emitStatus();
+    }
+
+    // ---------- synthesis ----------
+
+    private OfflineTts engine() {
+        if (tts != null) return tts;
+        String d = dir.getAbsolutePath() + "/";
+        OfflineTtsSupertonicModelConfig st = new OfflineTtsSupertonicModelConfig();
+        st.setDurationPredictor(d + "duration_predictor.int8.onnx");
+        st.setTextEncoder(d + "text_encoder.int8.onnx");
+        st.setVectorEstimator(d + "vector_estimator.int8.onnx");
+        st.setVocoder(d + "vocoder.int8.onnx");
+        st.setTtsJson(d + "tts.json");
+        st.setUnicodeIndexer(d + "unicode_indexer.bin");
+        st.setVoiceStyle(d + "voice.bin");
+        OfflineTtsModelConfig mc = new OfflineTtsModelConfig();
+        mc.setSupertonic(st);
+        mc.setNumThreads(Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)));
+        mc.setDebug(false);
+        mc.setProvider("cpu");
+        OfflineTtsConfig cfg = new OfflineTtsConfig();
+        cfg.setModel(mc);
+        tts = new OfflineTts(null, cfg);
+        return tts;
+    }
+
+    private float[] synth(Item it, int[] rateOut) {
+        synchronized (ttsLock) {
+            OfflineTts t = engine();
+            GenerationConfig g = new GenerationConfig();
+            g.setSid(it.sid);
+            g.setSpeed(it.speed);
+            g.setNumSteps(it.steps);
+            Map<String, String> extra = new HashMap<>();
+            extra.put("lang", it.lang);
+            g.setExtra(extra);
+            GeneratedAudio a = t.generateWithConfig(it.text, g);
+            rateOut[0] = a.getSampleRate();
+            return a.getSamples();
+        }
+    }
+
+    // ---------- playback queue ----------
+
+    static class Item {
+        String id, text, lang = "de";
+        int sid = 0, steps = 6, pauseMs = 0;
+        float speed = 1f;
+        volatile float[] audio;
+        volatile int rate = 44100;
+        volatile String fail;
+    }
+
+    private class Session {
+        final List<Item> items = new ArrayList<>();
+        volatile boolean stopped = false;
+        volatile int playing = 0;
+        AudioTrack track;
+    }
+
+    private static List<Item> parse(String json) {
+        List<Item> out = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(json);
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                Item it = new Item();
+                it.id = o.optString("id");
+                it.text = o.optString("text");
+                it.lang = o.optString("lang", "de");
+                it.sid = o.optInt("sid", 0);
+                it.steps = o.optInt("steps", 6);
+                it.speed = (float) o.optDouble("speed", 1.0);
+                it.pauseMs = o.optInt("pause", 0);
+                if (!it.text.trim().isEmpty()) out.add(it);
+            }
+        } catch (Exception ignored) { }
+        return out;
+    }
+
+    private void emit(String t, String id, Object... kv) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("t", t);
+            if (id != null) o.put("id", id);
+            for (int i = 0; i + 1 < kv.length; i += 2) o.put(String.valueOf(kv[i]), kv[i + 1]);
+        } catch (Exception ignored) { }
+        listener.onEvent(o);
+    }
+
+    synchronized void play(String json) {
+        stop();
+        if (!"ready".equals(state)) { emit("err", null, "msg", "not_ready"); return; }
+        Session s = new Session();
+        s.items.addAll(parse(json));
+        session = s;
+        new Thread(() -> synthLoop(s), "nv-synth").start();
+        new Thread(() -> playLoop(s), "nv-play").start();
+    }
+
+    synchronized void add(String json) {
+        Session s = session;
+        if (s == null || s.stopped) return;
+        synchronized (s) { s.items.addAll(parse(json)); s.notifyAll(); }
+    }
+
+    synchronized void stop() {
+        Session s = session;
+        session = null;
+        if (s == null) return;
+        synchronized (s) { s.stopped = true; s.notifyAll(); }
+        AudioTrack t = s.track;
+        if (t != null) { try { t.pause(); t.flush(); } catch (Exception ignored) { } }
+    }
+
+    boolean isPlaying() { Session s = session; return s != null && !s.stopped; }
+
+    private void synthLoop(Session s) {
+        int i = 0;
+        while (true) {
+            Item it;
+            synchronized (s) {
+                // stay at most two passages ahead of what is being heard
+                while (!s.stopped && (i >= s.items.size() || i > s.playing + 2)) {
+                    try { s.wait(300); } catch (InterruptedException e) { return; }
+                }
+                if (s.stopped) return;
+                it = s.items.get(i);
+            }
+            try {
+                int[] rate = new int[]{44100};
+                float[] a = synth(it, rate);
+                if (a == null || a.length == 0) throw new Exception("leere Aufnahme");
+                it.rate = rate[0];
+                it.audio = a;
+            } catch (Throwable e) {
+                it.fail = String.valueOf(e.getMessage());
+            }
+            synchronized (s) { s.notifyAll(); }
+            if (s.stopped) return;
+            i++;
+        }
+    }
+
+    private void playLoop(Session s) {
+        AudioTrack track = null;
+        int trackRate = 0;
+        try {
+            for (int i = 0; ; i++) {
+                Item it;
+                synchronized (s) {
+                    if (s.stopped) return;
+                    if (i >= s.items.size()) { emit("done", null); return; }
+                    it = s.items.get(i);
+                    s.playing = i;
+                    s.notifyAll();
+                    while (!s.stopped && it.audio == null && it.fail == null) {
+                        try { s.wait(200); } catch (InterruptedException e) { return; }
+                    }
+                }
+                if (s.stopped) return;
+                if (it.fail != null) { emit("err", it.id, "msg", it.fail); return; }
+                if (track == null || trackRate != it.rate) {
+                    if (track != null) track.release();
+                    trackRate = it.rate;
+                    int min = AudioTrack.getMinBufferSize(trackRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT);
+                    track = new AudioTrack.Builder()
+                            .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                            .setAudioFormat(new AudioFormat.Builder().setSampleRate(trackRate).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                            .setBufferSizeInBytes(Math.max(min, trackRate * 4 / 2))
+                            .setTransferMode(AudioTrack.MODE_STREAM)
+                            .build();
+                    s.track = track;
+                    track.play();
+                }
+                float[] a = it.audio;
+                // a short silence between passages, shorter than a human breath pause at paragraph ends
+                int padFrames = (int) ((long) it.pauseMs * trackRate / 1000);
+                long startHead = track.getPlaybackHeadPosition() & 0xffffffffL;
+                emit("start", it.id, "dur", a.length / (double) trackRate);
+                int off = 0, block = 2048;
+                long lastProg = 0;
+                while (off < a.length && !s.stopped) {
+                    int n = Math.min(block, a.length - off);
+                    int w = track.write(a, off, n, AudioTrack.WRITE_BLOCKING);
+                    if (w <= 0) break;
+                    off += w;
+                    long now = System.currentTimeMillis();
+                    if (now - lastProg > 200) {
+                        lastProg = now;
+                        long played = (track.getPlaybackHeadPosition() & 0xffffffffL) - startHead;
+                        emit("prog", it.id, "f", Math.max(0, Math.min(1.0, played / (double) a.length)));
+                    }
+                }
+                // wait until the passage has actually been heard
+                while (!s.stopped) {
+                    long played = (track.getPlaybackHeadPosition() & 0xffffffffL) - startHead;
+                    if (played >= a.length - trackRate / 50) break;
+                    emit("prog", it.id, "f", Math.max(0, Math.min(1.0, played / (double) a.length)));
+                    try { Thread.sleep(150); } catch (InterruptedException e) { return; }
+                }
+                if (s.stopped) return;
+                if (padFrames > 0) {
+                    float[] sil = new float[Math.min(padFrames, trackRate * 2)];
+                    track.write(sil, 0, sil.length, AudioTrack.WRITE_BLOCKING);
+                }
+                emit("end", it.id);
+                it.audio = null;
+            }
+        } catch (Throwable e) {
+            if (!s.stopped) emit("err", null, "msg", String.valueOf(e.getMessage()));
+        } finally {
+            if (track != null) { try { track.pause(); track.flush(); track.release(); } catch (Exception ignored) { } }
+        }
+    }
+}

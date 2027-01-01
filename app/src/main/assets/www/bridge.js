@@ -41,6 +41,8 @@
   function post(url, headers, body){
     return new Promise(function(res){ var id = "h" + (++hseq); http[id] = function(s, t){ res({status: s, text: t}); }; A.post(id, url, JSON.stringify(headers), JSON.stringify(body)); });
   }
+  // generic POST for the natural AI narrators (Gemini); the native side only allows known API hosts
+  window.__leselichtPost = function(url, headers, body){ return post(url, headers, body); };
   function key(){ try{ return (localStorage.getItem("leselicht.apikey") || "").trim(); }catch(e){ return ""; } }
   function err(code, message, text){ var e = new Error(message); e.code = code; if(text) e.text = text; return e; }
   function toJpegBase64(blob){

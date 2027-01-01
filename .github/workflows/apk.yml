@@ -1,3 +1,6 @@
+# Prüft nur, ob sich die App bauen lässt. Diese Test-APK ist mit einem zufälligen Schlüssel signiert
+# und lässt sich nicht über eine installierte LeseLight-Version installieren.
+# Die richtig signierte APK liegt unter „Releases“.
 name: APK bauen
 
 on:
@@ -6,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -26,11 +29,5 @@ jobs:
         run: cp app/build/outputs/apk/release/app-release.apk LeseLight.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: LeseLight-APK
+          name: LeseLight-Test-APK
           path: LeseLight.apk
-      - name: Als Release veröffentlichen
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: LeseLight 1.0.${{ github.run_number }}
-          files: LeseLight.apk
