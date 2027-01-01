@@ -2,14 +2,18 @@
 
 Diese Android-App packt die Web-App `web/leselicht.html` in eine eigene App und fügt Handy-Funktionen hinzu.
 
-## Was die App kann (1.3.1)
+## Was die App kann (1.4)
 Alles in dieser Liste läuft **ohne Schlüssel** und direkt auf dem Gerät.
 
-- **Bücher verstehen:** Beim Öffnen liest `web/kern.js` Proben aus dem ganzen Text, erkennt Art (Roman, Krimi, Sachbuch, Kinderbuch …), Schreibstil, Erzählperspektive und Stimmung, wählt danach Stimme und Tempo und begründet das in einem Satz.
+- **Bücher verstehen:** Beim Öffnen liest `web/kern.js` Proben aus dem ganzen Text, erkennt Art (Roman, Krimi, Sachbuch, Kinderbuch …), Schreibstil, Erzählperspektive und Stimmung, und passt Stimmung und Pausen an.
 - **Ganze Bücher:** EPUB, PDF, Word, TXT, HTML. Kapitel zum Springen. Texte liegen als einzelne Dateien im App-Speicher (`DocStore.java`), im Browser in IndexedDB. Die Bibliothek aus 1.2 wird beim ersten Start übernommen.
 - **Saubere PDFs:** Seitenzahlen, Kopf- und Fußzeilen und Fußnoten werden nicht vorgelesen, getrennte Wörter wieder verbunden.
-- **Lebendiges Vorlesen:** Wörtliche Rede bekommt passende Stimmen, wiederkehrende Figuren behalten ihre Stimme (abschaltbar). Abkürzungen, Zahlen, Daten und Beträge werden ausgeschrieben gesprochen. Eigene Aussprachen lassen sich in den Einstellungen eintragen.
-- **Natürliche Stimmen:** Supertonic 3 über sherpa-onnx, 10 Stimmen. Das Stimmpaket (etwa 129 MB) wird beim ersten Vorlesen einmal geladen; bis dahin liest die Gerätestimme.
+- **Lebendiges Vorlesen:** Wörtliche Rede bekommt passende Stimmen, wiederkehrende Figuren behalten ihre Stimme (einschaltbar). Abkürzungen, Zahlen, Daten und Beträge werden ausgeschrieben gesprochen. Eigene Aussprachen lassen sich in den Einstellungen eintragen.
+- **Sechs Sprecher:** Elara, Piper und Sophie, Gideon, John und Tom, jeweils dunkel, mittel und hell. Einmal gewählt, lesen sie alle Texte. Stimmungen wie Spannung, Drama und Action ändern Tonhöhe, Tempo, Lautstärke und Pausen (`shape()` in `NeuralVoice.java`).
+- **Bibliothek:** Favoriten, beliebig viele Ordner, auf Wunsch mit Selbstlöschen.
+- **Hintergrund:** Hell, Grau, Dunkelgrau, Schwarz, Nachtgrün.
+- **AGB und Datenschutz:** Entwurf in den Einstellungen, markierte Stellen sind offen.
+- **Natürliche Stimmen:** Supertonic 3 über sherpa-onnx. Das Stimmpaket (etwa 129 MB) wird beim ersten Vorlesen einmal geladen; bis dahin liest die Gerätestimme.
 - **Fotos und Scans:** Texterkennung mit ML Kit auf dem Gerät (`Ocr.java`), das Modell steckt in der APK.
 - **Weiterlesen bei ausgeschaltetem Display** mit Benachrichtigung und Kopfhörertasten.
 - Texte aus anderen Apps über „Teilen“ empfangen, Texte als .txt speichern.

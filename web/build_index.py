@@ -5,6 +5,10 @@ src = (root / "web" / "leselicht.html").read_text(encoding="utf-8")
 src = src.replace("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "lib/pdf.min.js")
 src = src.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js">', '<script src="lib/pdf.worker.min.js">')
 src = src.replace("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js", "lib/mammoth.browser.min.js")
+# the app brings its own fonts, so nothing is fetched from Google when it starts
+src = src.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n', "")
+src = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">', '<link rel="stylesheet" href="lib/fonts.css">', src)
+assert "fonts.googleapis" not in src, "font link not replaced"
 # the standalone page (browser version) carries everything itself
 lib = root / "app/src/main/assets/www/lib"
 kern = (root / "web/kern.js").read_text(encoding="utf-8")

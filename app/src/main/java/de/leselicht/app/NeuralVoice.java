@@ -214,7 +214,7 @@ public class NeuralVoice {
             OfflineTts t = engine();
             GenerationConfig g = new GenerationConfig();
             g.setSid(it.sid);
-            g.setSpeed(it.speed);
+            g.setSpeed(it.speed / it.tone);   // shape() changes the length again when it changes the pitch
             g.setNumSteps(it.steps);
             Map<String, String> extra = new HashMap<>();
             extra.put("lang", it.lang);
@@ -230,7 +230,7 @@ public class NeuralVoice {
     static class Item {
         String id, text, lang = "de";
         int sid = 0, steps = 6, pauseMs = 0;
-        float speed = 1f;
+        float speed = 1f, tone = 1f, gain = 1f, tilt = 0f;
         volatile float[] audio;
         volatile int rate = 44100;
         volatile String fail;
@@ -263,6 +263,9 @@ public class NeuralVoice {
                 it.steps = o.optInt("steps", 6);
                 it.speed = (float) o.optDouble("speed", 1.0);
                 it.pauseMs = o.optInt("pause", 0);
+                it.tone = Math.max(0.8f, Math.min(1.2f, (float) o.optDouble("tone", 1.0)));
+                it.gain = Math.max(0.5f, Math.min(1.4f, (float) o.optDouble("gain", 1.0)));
+                it.tilt = Math.max(-8f, Math.min(6f, (float) o.optDouble("tilt", 0.0)));
                 if (!it.text.trim().isEmpty()) out.add(it);
             }
         } catch (Exception ignored) { }
@@ -348,6 +351,26 @@ public class NeuralVoice {
         return out;
     }
 
+    /** Colours a recording: tone above 1 is higher, tilt in dB makes it brighter (+) or softer (-), gain is loudness. */
+    static float[] shape(float[] a, int rate, float tone, float gain, float tilt) {
+        if (a.length < 8 || (Math.abs(tone - 1f) < 0.003f && Math.abs(gain - 1f) < 0.01f && Math.abs(tilt) < 0.1f)) return a;
+        int n = (int) ((a.length - 3) / tone);
+        float[] out = new float[n];
+        float k = (float) (1 - Math.exp(-2 * Math.PI * 2200 / rate)), low = 0, high = (float) Math.pow(10, tilt / 20), peak = 0;
+        for (int j = 0; j < n; j++) {
+            double x = j * (double) tone;
+            int i = (int) x;
+            float f = (float) (x - i), p0 = a[Math.max(0, i - 1)], p1 = a[i], p2 = a[i + 1], p3 = a[i + 2];
+            float y = p1 + 0.5f * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)));
+            low += k * (y - low);
+            y = (low + (y - low) * high) * gain;
+            out[j] = y;
+            if (Math.abs(y) > peak) peak = Math.abs(y);
+        }
+        if (peak > 0.96f) { float g = 0.96f / peak; for (int j = 0; j < n; j++) out[j] *= g; }
+        return out;
+    }
+
     private void synthLoop(Session s) {
         int i = 0;
         while (true) {
@@ -369,7 +392,7 @@ public class NeuralVoice {
                 double took = (System.nanoTime() - t0) / 1e9, sec = a.length / (double) rate[0];
                 // an older phone that can hardly keep up gets fewer refinement steps instead of gaps
                 if (sec > 2) { if (took > sec * 0.85 && slow < 3) slow++; else if (took < sec * 0.35 && slow > 0) slow--; }
-                a = polish(a, rate[0]);
+                a = shape(polish(a, rate[0]), rate[0], it.tone, it.gain, it.tilt);
                 it.rate = rate[0];
                 it.audio = a;
             } catch (Throwable e) {

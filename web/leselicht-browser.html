@@ -14,18 +14,27 @@
   --f-ui:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --read-size:1.18rem;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#101719; --bg2:#141e21; --fg:#e2ebe8; --muted:#94a7a2;
-  --line:#2a3a3d; --accent:#7fc3b8; --accent-fg:#0f1d1c; --hl:rgba(230,186,104,.30); --hl-fg:#f6efe1;
-  --glow1:rgba(70,130,125,.30); --glow2:rgba(170,120,70,.18);
-  --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark; --av-bg-f:#5a4236; --av-bg-m:#2f4a50;
-  --surface:#172225;
-}}
 :root[data-theme="dark"]{
   --bg:#101719; --bg2:#141e21; --surface:#172225; --fg:#e2ebe8; --muted:#94a7a2;
   --line:#2a3a3d; --accent:#7fc3b8; --accent-fg:#0f1d1c; --hl:rgba(230,186,104,.30); --hl-fg:#f6efe1;
   --glow1:rgba(70,130,125,.30); --glow2:rgba(170,120,70,.18);
   --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark; --av-bg-f:#5a4236; --av-bg-m:#2f4a50;
+}
+/* plain backgrounds for reading: no coloured glow behind the page */
+:root[data-theme="grau"]{
+  --bg:#d9dadb; --bg2:#cfd0d2; --surface:#e6e7e8; --fg:#1b1d1f; --muted:#50565a;
+  --line:#bcc0c3; --accent:#2b625d; --accent-fg:#ffffff; --hl:#f0d79c; --hl-fg:#1b1d1f;
+  --glow1:transparent; --glow2:transparent; --shadow:0 6px 20px rgba(0,0,0,.08); color-scheme:light;
+}
+:root[data-theme="dunkelgrau"]{
+  --bg:#26282b; --bg2:#2b2e31; --surface:#303337; --fg:#e6e7e8; --muted:#aab0b5;
+  --line:#464b50; --accent:#8ccbc1; --accent-fg:#14211f; --hl:rgba(230,186,104,.32); --hl-fg:#fbf4e6;
+  --glow1:transparent; --glow2:transparent; --shadow:0 6px 20px rgba(0,0,0,.3); color-scheme:dark; --av-bg-f:#5a4236; --av-bg-m:#2f4a50;
+}
+:root[data-theme="schwarz"]{
+  --bg:#000000; --bg2:#0a0a0a; --surface:#0b0c0d; --fg:#d9dcde; --muted:#9aa1a5;
+  --line:#2b2e31; --accent:#7fc3b8; --accent-fg:#07110f; --hl:rgba(230,186,104,.30); --hl-fg:#f6efe1;
+  --glow1:transparent; --glow2:transparent; --shadow:none; color-scheme:dark; --av-bg-f:#5a4236; --av-bg-m:#2f4a50;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -96,6 +105,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:78vh;overflow:auto;background:var(--surface);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:16px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px))}
 .sheet .in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .sheet h2{margin:0;font:600 1.05rem var(--f-ui);display:flex;justify-content:space-between;align-items:center}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opts .mood{display:inline-flex;align-items:center;gap:7px;min-height:38px}
+.opts .sw{width:18px;height:18px;border-radius:50%;border:1px solid var(--muted);flex:none}
+.sheet h3{margin:8px 0 0;font:600 .9rem var(--f-ui);color:var(--muted)}
+.bigbtns{display:flex;gap:10px;margin-top:10px}
+.bigbtns button{flex:1;min-height:46px;justify-content:center;font-size:.95rem}
+.chip.main{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.keep{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;font-size:.84rem;color:var(--muted)}
+.keep select{border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--fg);padding:7px 10px;font:500 .84rem var(--f-ui)}
+.lib .gone{color:#c0563a}
+.lib .acts{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.lib .star{color:var(--muted);font-size:1.25rem;line-height:1}
+.lib .star[aria-pressed="true"]{color:#c98a1b}
+.agb h3{color:var(--fg);margin-top:14px}
+.agb p{margin:4px 0 0;font-size:.92rem;line-height:1.55}
+.agb mark{background:var(--hl);color:var(--hl-fg);border-radius:4px;padding:0 4px}
 .sheetbg{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.25)}
 .vlist{display:flex;flex-direction:column;gap:6px}
 .vrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:9px 10px;cursor:pointer;background:var(--bg)}
@@ -236,7 +261,7 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
   <header>
     <div class="brand">
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9c4-2 8-2 12 1 4-3 8-3 12-1v15c-4-2-8-2-12 1-4-3-8-3-12-1z"/><path d="M16 10v15"/><path d="M22 4.5c1.2 1 1.2 2.6 0 3.6M25 3c2.2 2 2.2 5 0 7"/></svg>
-      <div><h1>LeseLight</h1><small>Dein ruhiger Vorleser</small></div>
+      <div><h1>LeseLight</h1><small>Dein Vorleser für Texte</small></div>
     </div>
     <button class="iconbtn" id="btnSettings" title="Einstellungen" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </header>
@@ -255,11 +280,15 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
   <section class="panel" id="libPanel" hidden>
     <div style="display:flex;justify-content:space-between;align-items:center"><h2>Bibliothek <small id="libCount" style="color:var(--muted);font-weight:500"></small></h2><button class="chip" id="btnNew">+ Neuer Text</button></div>
     <input class="libsearch" id="libSearch" type="search" placeholder="In der Bibliothek suchen …" aria-label="Bibliothek durchsuchen">
+    <div class="opts" id="libFolders" role="group" aria-label="Ordner"></div>
+    <div class="opts" id="folderTools" hidden><button class="chip" id="folderRen" type="button">Ordner umbenennen</button><button class="chip" id="folderDel" type="button">Ordner auflösen</button><label class="keep">Texte behalten <select id="folderKeep"><option value="0">immer</option><option value="1">1 Tag</option><option value="7">7 Tage</option><option value="30">30 Tage</option><option value="90">3 Monate</option><option value="365">1 Jahr</option></select></label><p class="hint" id="keepHint" style="margin:0;flex-basis:100%"></p></div>
     <ul class="lib" id="libList"></ul>
     <p class="hint">Deine Texte bleiben nur auf diesem Gerät.</p>
   </section>
 
   <section class="panel" id="setPanel" hidden>
+    <h2>Aussehen</h2>
+    <div class="row"><label>Hintergrund</label><div class="opts" id="themes" role="group" aria-label="Hintergrund"></div></div>
     <h2>Stimme und Klang</h2>
     <div class="row"><label for="engine">Sprachausgabe</label>
       <select id="engine"><option value="natural" id="optNatural" hidden>✦ Natürliche Stimmen (offline, ohne Schlüssel)</option><option value="device">Gerätestimmen (funktioniert überall)</option><option value="gemini">✦ Natürliche KI-Vorleser (Gemini)</option><option value="claude">KI-Stimmen von Claude</option></select>
@@ -272,8 +301,8 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
       <input id="geminiKey" type="password" autocomplete="off" placeholder="AIza…" style="border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:10px;font:500 .95rem var(--f-ui)">
       <p class="hint">Kostenlos unter aistudio.google.com/apikey (Google-Konto genügt, im Gratis-Kontingent ist die Anzahl der Anfragen pro Tag begrenzt). Der Schlüssel bleibt nur auf diesem Gerät gespeichert. Die KI-Vorleser lesen ganze Absätze im Fluss, mit Betonung, Atmung und Pausen wie ein echter Mensch.</p>
       <button class="chip" id="btnPreview" type="button">▶ Vorleser probehören</button></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="autoCast"> Stimme automatisch passend zum Buch wählen</label>
-      <p class="hint">Die App liest Stellen aus dem ganzen Buch und erkennt Art, Schreibstil und Stimmung. Danach wählt sie Vorleserin oder Vorleser und das Tempo, ohne Schlüssel und ohne Internet. Deine Lieblingsstimmen (♥) werden bevorzugt. Tippst du selbst auf eine Stimme, gilt sie für dieses Buch.</p></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="autoCast"> Sprecher nach Thema wechseln</label>
+      <p class="hint">Ausgeschaltet liest immer dein gewählter Sprecher. Eingeschaltet sucht die App für jeden Text eine passende der sechs Stimmen aus.</p></div>
     <div class="row"><label class="chk"><input type="checkbox" id="figures"> Figuren mit eigenen Stimmen lesen</label>
       <p class="hint">In Romanen und Geschichten bekommt wörtliche Rede eine passende Frauen- oder Männerstimme, wenn klar ist, wer spricht. Ausgeschaltet liest eine Stimme alles.</p></div>
     <div class="row"><label for="dict">Aussprache</label>
@@ -293,6 +322,8 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
     <div class="row"><label for="ambient">Hintergrundklang</label>
       <select id="ambient"><option value="off">Stille</option><option value="rain">Sanfter Regen</option><option value="sea">Meeresrauschen</option><option value="room">Warmes Rauschen</option></select>
       <input type="range" id="ambVol" min="0" max="1" step="0.05" aria-label="Lautstärke Hintergrundklang"></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="askVoice"> Bei jedem neuen Text nach Sprecher und Stimmung fragen</label></div>
+    <div class="row"><button class="chip" id="btnAgb" type="button">AGB, Datenschutz und Lizenzen</button></div>
   </section>
 
   <article class="doc" id="doc">
@@ -311,7 +342,7 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
       <button class="mood" data-style="narr">📖 Erzähler</button>
       <button class="mood" data-style="fact">📰 Sachlich</button>
       <button class="mood" data-style="action">💥 Action</button>
-      <button class="mood" data-style="tense">🔍 Thriller</button>
+      <button class="mood" data-style="tense">🔍 Spannung</button>
       <button class="mood" data-style="horror">🕯️ Horror</button>
       <button class="mood" data-style="drama">🎭 Drama</button>
       <button class="mood" data-style="romance">💞 Romantik</button>
@@ -343,11 +374,52 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
         <button class="pbtn" id="bNext" aria-label="Nächster Satz"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
       </div>
     </div>
-    <div class="ctrl2"><button class="iconbtn" id="bTheme" aria-label="Nachtmodus" title="Nachtmodus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><div class="voiceline" id="voiceLine"></div><button class="rate" id="bVoices" aria-label="Stimmen wählen">Stimmen</button><button class="rate" id="bRate" aria-label="Tempo">1.0×</button><button class="rate" id="bHide" aria-label="Player verkleinern">⌄</button></div>
+    <div class="ctrl2"><button class="iconbtn" id="bTheme" aria-label="Hintergrund wählen" title="Hintergrund"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button><div class="voiceline" id="voiceLine"></div><button class="rate" id="bVoices" aria-label="Stimmen wählen">Stimmen</button><button class="rate" id="bRate" aria-label="Tempo">1.0×</button><button class="rate" id="bHide" aria-label="Player verkleinern">⌄</button></div>
   </div>
 </div>
 
 <div class="sheetbg" id="sheetBg" hidden></div>
+<section class="sheet agb" id="agbSheet" hidden aria-label="AGB, Datenschutz und Lizenzen">
+  <div class="in"><h2>AGB <button class="chip" data-close type="button">Fertig</button></h2>
+    <p><mark>Entwurf, noch nicht gültig.</mark> Die markierten Stellen fehlen noch.</p>
+    <h3>1. Anbieter und Geltung</h3><p>Anbieter der App LeseLight ist <mark>[Name, Anschrift, E-Mail]</mark>. Diese Bedingungen gelten für die Nutzung der App. Stand: <mark>[Datum]</mark></p>
+    <h3>2. Was die App macht</h3><p>LeseLight liest Texte, Bücher und Fotos von Texten mit einer Computerstimme vor. Die App ist <mark>[kostenlos / kostet …]</mark>. Ein Nutzerkonto ist nicht nötig.</p>
+    <h3>3. Deine Texte</h3><p>Lade nur Texte, die du nutzen darfst. Die Rechte an den Texten bleiben bei ihren Inhabern. Aufnahmen geschützter Werke darfst du nicht ohne Erlaubnis verbreiten.</p>
+    <h3>4. Erlaubte Nutzung der Stimmen</h3><p>Die Stimmen sind künstlich erzeugt. Du darfst sie nicht verwenden, um gegen Gesetze zu verstoßen, andere zu täuschen, zu schädigen oder zu belästigen oder dich als eine andere Person auszugeben. Gibst du Aufnahmen weiter, sage dazu, dass die Stimme künstlich ist. Es gelten außerdem die Nutzungsbeschränkungen der Lizenz OpenRAIL-M des Stimmmodells Supertonic 3.</p>
+    <h3>5. Grenzen der App</h3><p>Texterkennung, Aussprache, Buchart und Stimmen können Fehler enthalten. Verlasse dich bei wichtigen Inhalten, zum Beispiel bei Medikamenten oder Verträgen, auf das Original.</p>
+    <h3>6. Haftung</h3><p>Der Anbieter haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie bei Schäden an Leben, Körper und Gesundheit. Bei leichter Fahrlässigkeit haftet er nur, wenn eine wesentliche Pflicht verletzt ist, und nur für den typischen, vorhersehbaren Schaden. Zwingende gesetzliche Rechte bleiben bestehen. <mark>[rechtlich prüfen]</mark></p>
+    <h3>7. Änderungen und Recht</h3><p>Ändern sich diese Bedingungen, stehen sie in der neuen Version der App. Es gilt das Recht von <mark>[Land]</mark>. Der Schutz durch zwingendes Verbraucherrecht deines Wohnlandes bleibt bestehen.</p>
+    <h2>Datenschutzerklärung</h2>
+    <h3>1. Verantwortlich</h3><p><mark>[Name, Anschrift, E-Mail]</mark></p>
+    <h3>2. Was auf deinem Gerät bleibt</h3><p>Texte, Fotos, Lesezeichen, Ordner und Einstellungen speichert die App nur auf deinem Gerät. Auch Texterkennung, Buchanalyse und die natürlichen Stimmen laufen dort. Es gibt kein Konto, keine Werbung und keine Auswertung deines Verhaltens. Der Anbieter bekommt keine Daten von dir.</p>
+    <h3>3. Wann Daten das Gerät verlassen</h3><p>Das Stimmpaket wird einmal von GitHub (USA) geladen. Dabei sieht GitHub deine IP-Adresse. Ist die Google-Sicherung deines Handys eingeschaltet, kann Android die Texte und Einstellungen der App in deinem Google-Konto sichern. Liest eine Gerätestimme, verarbeitet die Sprachausgabe deines Handys den Text, bei Stimmen mit dem Zusatz „Online“ auf dem Server ihres Anbieters. Trägst du freiwillig einen Schlüssel für Gemini oder Claude ein, gehen die betroffenen Texte an Google oder Anthropic.</p>
+    <h3>4. Löschen</h3><p>Du kannst jeden Text einzeln löschen oder einen Ordner so einstellen, dass er alte Texte selbst löscht. Mit dem Entfernen der App werden alle Daten auf dem Gerät gelöscht.</p>
+    <h3>5. Deine Rechte</h3><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragung und kannst dich bei einer Datenschutzbehörde beschweren. <mark>[Rechtsgrundlagen und zuständige Behörde ergänzen, rechtlich prüfen]</mark></p>
+    <h2>Lizenzen</h2>
+    <p>Stimmen: Supertonic 3, © Supertone Inc., Modell unter OpenRAIL-M, Code unter MIT. Sprachausgabe: sherpa-onnx, Apache 2.0, und ONNX Runtime, MIT. Texterkennung: Google ML Kit. PDF: pdf.js, Apache 2.0. Word: mammoth.js, BSD 2-Clause. EPUB: fflate, MIT. Entpacken: Apache Commons Compress, Apache 2.0. Liste der Gerätestimmen: Readium, BSD 3-Clause. Schriften: Literata und Figtree, SIL Open Font License.</p>
+  </div>
+</section>
+<section class="sheet" id="howSheet" hidden aria-label="Wie soll ich lesen?">
+  <div class="in"><h2>Wie soll ich lesen? <button class="chip" data-close type="button">Fertig</button></h2>
+    <p class="hint" id="howInfo" style="margin:0"></p>
+    <h3>Sprecherin</h3><div class="opts" id="howG" role="group" aria-label="Sprecherin"></div>
+    <h3>Sprecher</h3><div class="opts" id="howF" role="group" aria-label="Sprecher"></div>
+    <h3>Stimmung</h3><div class="opts" id="howS" role="group" aria-label="Stimmung"></div>
+    <div class="bigbtns"><button class="chip" id="howTry" type="button">▶ Probe hören</button><button class="chip main" id="howGo" type="button">Vorlesen</button></div>
+  </div>
+</section>
+<section class="sheet" id="themeSheet" hidden aria-label="Hintergrund">
+  <div class="in"><h2>Hintergrund <button class="chip" data-close type="button">Fertig</button></h2>
+    <p class="hint" style="margin:0">Grau und Schwarz schonen die Augen, besonders am Abend.</p><div class="opts" id="themes2" role="group" aria-label="Hintergrund"></div></div>
+</section>
+<section class="sheet" id="folderSheet" hidden aria-label="In Ordner legen">
+  <div class="in"><h2>In Ordner legen <button class="chip" data-close type="button">Fertig</button></h2>
+    <p class="hint" id="folderFor" style="margin:0"></p><div class="opts" id="folderPick"></div></div>
+</section>
+<section class="sheet" id="nameSheet" hidden aria-label="Ordnername">
+  <form class="in" id="nameForm"><h2 id="nameTitle">Neuer Ordner</h2><input class="libsearch" id="nameIn" maxlength="40" placeholder="Name, z. B. Schule" aria-label="Ordnername"><p class="hint" id="nameErr" role="alert" style="margin:0"></p>
+    <div class="bigbtns"><button class="chip" id="nameNo" type="button">Abbrechen</button><button class="chip main" type="submit">Speichern</button></div></form>
+</section>
 <section class="sheet" id="chapSheet" hidden aria-label="Kapitel">
   <div class="in"><h2>Inhalt <button class="chip" id="chapClose" type="button">Fertig</button></h2><div class="chaps" id="chapList"></div></div>
 </section>
@@ -357,7 +429,7 @@ body.reading .spk.talking .mouth{animation:mouth .45s ease-in-out infinite alter
     <div class="vsearch"><input id="vSearch" type="search" placeholder="Stimme suchen, z. B. warm, Horror …" aria-label="Stimme suchen"><div class="seg" role="group" aria-label="Sprecherin oder Sprecher"><button id="sgF" type="button">♀</button><button id="sgM" type="button">♂</button></div></div>
     <div class="vcols" id="vCols" role="group" aria-label="Sammlungen"></div>
     <div class="vlist" id="vList"></div>
-    <p class="hint">Mit ▶ hörst du eine Stimme kurz an. „Automatisch“ wählt die Stimme passend zum Genre und zur Textanalyse. Figuren in wörtlicher Rede bekommen beim Vorlesen eigene Stimmen.</p>
+    <p class="hint" id="vHint">Mit ▶ hörst du eine Stimme kurz an. „Automatisch“ wählt die Stimme passend zum Genre und zur Textanalyse. Figuren in wörtlicher Rede bekommen beim Vorlesen eigene Stimmen.</p>
   </div>
 </section>
 
@@ -1090,7 +1162,7 @@ const SAMPLE = {
 };
 
 // ---------- state ----------
-let settings = Object.assign({engine:"device", lang:"auto", figures:true, dict:"", gender:"f", voiceF:"", voiceM:"", claudeF:"airy", claudeM:"rounded", geminiF:"Sulafat", geminiM:"Algieba", nvF:"Lena", nvM:"Paul", autoCast:true, rate:1, size:1.18, ambient:"off", ambVol:0.35, style:"auto", engineSet:false}, LS.get("settings", {}));
+let settings = Object.assign({engine:"device", lang:"auto", figures:false, dict:"", gender:"f", voiceF:"", voiceM:"", claudeF:"airy", claudeM:"rounded", geminiF:"Sulafat", geminiM:"Algieba", nvF:"Piper", nvM:"John", autoCast:false, rate:1, size:1.18, ambient:"off", ambVol:0.35, style:"auto", engineSet:false}, LS.get("settings", {}));
 let docs = LS.get("docs", null);
 if(!Array.isArray(docs) || !docs.length) docs = [SAMPLE];
 let cur = docs.find(d => d.id === LS.get("current", "")) || docs[0];
@@ -1126,7 +1198,7 @@ const STYLES = {
   narr:   {label:"Erzähler",   rate:1.00, pitch:1.00, pause:260, say:"natural audiobook narrator, engaged and expressive, smooth flowing sentences, lively but never exaggerated"},
   fact:   {label:"Sachlich",   rate:1.00, pitch:1.00, pause:220, say:"clear, factual and friendly, like a good radio presenter explaining something; even pace, precise, neutral tone"},
   action: {label:"Action",     rate:1.08, pitch:1.02, pause:150, say:"lively and gripping, a little more momentum and energy, clear emphasis on the exciting moments, like a good action audiobook"},
-  tense:  {label:"Thriller",   rate:0.94, pitch:0.96, pause:480, say:"suspenseful thriller narration, low and slightly hushed, controlled tension, deliberate pauses before key words"},
+  tense:  {label:"Spannung",   rate:0.94, pitch:0.96, pause:480, say:"suspenseful thriller narration, low and slightly hushed, controlled tension, deliberate pauses before key words"},
   drama:  {label:"Drama",      rate:0.90, pitch:0.95, pause:560, say:"deeply emotional and dramatic, heavy with feeling, slower, letting important words land"},
   rush:   {label:"Hektisch",   rate:1.10, pitch:1.02, pause:120, say:"a bit faster and more urgent, a nervous undertone, yet still clear and smooth"},
   happy:  {label:"Heiter",     rate:1.05, pitch:1.06, pause:200, say:"cheerful and bright, smiling while speaking, light and playful"},
@@ -1155,7 +1227,7 @@ const STYLE_VOICES = {
 const LANGS = {de:"de-DE", en:"en-US", fr:"fr-FR", es:"es-ES", it:"it-IT"};
 function LANG(){ return settings.lang !== "auto" ? settings.lang : LANGS[cur.lang || "de"] || "de-DE"; }
 const STYLE = () => cur.style || "auto";          // reading style, remembered per book
-const G = () => cur.g || settings.gender;        // narrator, remembered per book
+const G = () => settings.autoCast && cur.g || settings.gender;        // one narrator for everything, unless voices follow the topic
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function hashText(t){ let h = 5381; for(let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); }
 // ---- the book as a whole: recognised on the device, without a key (kern.js) ----
@@ -1317,7 +1389,7 @@ const cap = t => t ? t[0].toUpperCase() + t.slice(1) : "", lowFirst = t => t ? t
 const WHY = {calm:"Ruhig und weich, passend zu diesem Text", narr:"Natürlich und lebendig, gut für lange Strecken", fact:"Klar und gut verständlich, passend zu Sachtexten", action:"Mit etwas mehr Schwung, passend zur Handlung", tense:"Ruhig und gefasst, das trägt die Spannung", horror:"Gedämpft und leise, passend zur unheimlichen Stimmung", drama:"Warm und ernst, passend zu den Gefühlen im Buch", romance:"Sanft und nah, passend zur Liebesgeschichte", epic:"Voll und tragend, wie am Lagerfeuer erzählt", rush:"Flott und wach", happy:"Hell und freundlich, passend zum heiteren Ton", sad:"Leise und behutsam", kids:"Hell und lebendig, gut für Kinder"};
 function whyVoice(b, d, voice){
   if(cur.pick && cur.pick[G()]) return "Diese Stimme hast du für dieses Buch gewählt.";
-  if(!settings.autoCast) return "Diese Stimme hast du fest eingestellt.";
+  if(!settings.autoCast) return "Diese Stimme hast du gewählt, sie liest alle deine Texte.";
   if(d && d.cast && d.cast.voice === voice && d.cast.why) return d.cast.why;
   const tempo = castTempo(); let t = WHY[activeStyle()] || WHY.narr;
   if(b && b.gender === G() && b.gWhy && !cur.castDone) t += ", und " + b.gWhy;
@@ -1344,7 +1416,7 @@ function showDirection(){
     const talk = an && an.people ? an.people.filter(p => p.g !== "d" && p.n > 2 && !/^(Herr|Frau|Mann|Junge|Mädchen|Alte|Kleine|Fremde|andere|Stimme)$/i.test(p.name)).slice(0, 4) : [];
     if(talk.length > 1 && settings.figures !== false && aiVoices()) P("Mit eigenen Stimmen: " + talk.map(p => p.name).join(", "));
     const acts = document.createElement("div"); acts.className = "acts"; t.append(acts); box.append(t);
-    if(aiVoices()){ const c = Object.assign(document.createElement("button"), {className: "chip", type: "button", textContent: "Andere Stimme"}); c.onclick = openVoiceSheet; acts.append(c); }
+    if(aiVoices()){ const c = Object.assign(document.createElement("button"), {className: "chip", type: "button", textContent: "Andere Stimme"}); c.onclick = openVoiceSheet; acts.append(c); const h = Object.assign(document.createElement("button"), {className: "chip", type: "button", textContent: "Sprecher und Stimmung"}); h.onclick = openHow; acts.append(h); }
     if((cur.pick || cur.castDone) && settings.autoCast){ const c = Object.assign(document.createElement("button"), {className: "chip", type: "button", textContent: "✦ Wieder automatisch"}); c.onclick = () => { delete cur.pick; delete cur.castDone; delete cur.g; if(b && b.gender) cur.g = b.gender; castKey = ""; saveDocs(); fillVoiceSelect(); showDirection(); if(playing) play(idx); }; acts.append(c); }
     if(canDirect() && !analysing){ const c = Object.assign(document.createElement("button"), {className: "chip", type: "button", textContent: d && d.cast ? "✦ KI-Regie neu" : "✦ Zusätzliche KI-Regie"}); c.onclick = () => analyseNow(!!(d && d.cast)); acts.append(c); }
   } else box.textContent = "Vortrag: " + STYLES[STYLE()].label + ". Satzzeichen, Fragen und wörtliche Rede werden trotzdem natürlich betont.";
@@ -1517,7 +1589,7 @@ const GEMINI_VOICES = {
 // the narrator's voice: chosen by hand, or automatically from the text analysis and the genre
 function narratorVoice(g){
   g = g || G();
-  const mine = cur.pick && cur.pick[g]; if(mine && VT()[g].some(v => v[0] === mine)) return mine;
+  const mine = settings.autoCast && cur.pick && cur.pick[g]; if(mine && VT()[g].some(v => v[0] === mine)) return mine;
   if(settings.autoCast){
     const d = validDir(), c = d && d.cast;
     if(STYLE() === "auto" && c && c.gender === g && VT()[g].some(v => v[0] === c.voice)) return c.voice;
@@ -1526,21 +1598,48 @@ function narratorVoice(g){
   }
   return settings[vKey(g)];
 }
+// how each mood sounds with the natural voices: tempo, pitch, loudness, brightness (dB), pause after a sentence and after a paragraph (ms)
+const NV_TONE = {
+  calm:   {rate: .93, tone: .985, gain: .92, tilt: -1.5, ps: 320, pp: 620, max: 600},
+  narr:   {rate: 1,   tone: 1,    gain: 1,   tilt: 0,    ps: 240, pp: 430, max: 600},
+  fact:   {rate: 1.03,tone: 1,    gain: 1,   tilt: 1,    ps: 210, pp: 380, max: 600},
+  action: {rate: 1.14,tone: 1.06, gain: 1.14,tilt: 2.5,  ps: 110, pp: 230, max: 600},
+  tense:  {rate: .88, tone: .92,  gain: .80, tilt: -3.5, ps: 520, pp: 900, max: 90},
+  drama:  {rate: .85, tone: .955, gain: 1.1, tilt: .5,   ps: 430, pp: 850, max: 170},
+  rush:   {rate: 1.2, tone: 1.03, gain: 1.05,tilt: 2,    ps: 80,  pp: 170, max: 600},
+  happy:  {rate: 1.06,tone: 1.06, gain: 1.05,tilt: 2.5,  ps: 200, pp: 380, max: 600},
+  sad:    {rate: .84, tone: .94,  gain: .82, tilt: -3,   ps: 460, pp: 900, max: 200},
+  horror: {rate: .81, tone: .89,  gain: .76, tilt: -4.5, ps: 700, pp: 1200, max: 80},
+  romance:{rate: .92, tone: .99,  gain: .88, tilt: -2,   ps: 340, pp: 650, max: 400},
+  epic:   {rate: .92, tone: .94,  gain: 1.08,tilt: -.5,  ps: 380, pp: 750, max: 400},
+  kids:   {rate: .94, tone: 1.05, gain: 1,   tilt: 1.5,  ps: 320, pp: 620, max: 400}
+};
+// within an automatically read book the moods only colour the voice, chosen by hand they come fully
+function nvTone(mood, voice){
+  const t = NV_TONE[mood] || NV_TONE.narr, k = STYLE() === "auto" ? 0.65 : 1, mix = x => 1 + (x - 1) * k, v = NV_ALL[voice] || NV_ALL.Piper;
+  // a woman must never slip into a man's pitch, and a deep man not into a growl; the chosen voice stays recognisable
+  const low = Math.min(1, (v.g === "f" ? 158 : 76) / v.hz), tone = v.tone * clamp(mix(t.tone), low, 1.08);
+  return {rate: mix(t.rate), tone, gain: clamp(mix(t.gain), 0.7, 1.2), tilt: t.tilt * k, ps: 240 + (t.ps - 240) * k, pp: 430 + (t.pp - 430) * k, max: k === 1 ? t.max : Math.max(t.max, 200)};
+}
 function voiceGenres(name){ const sv = SV(); return Object.keys(sv).filter(k => sv[k].f.includes(name) || sv[k].m.includes(name)).map(k => STYLES[k].label); }
 // natural offline voices (Supertonic 3 on the phone): five women, five men
-const NV_VOICES = {
-  f: [["Lena","Natürlich und ausgeglichen"],["Mara","Sanft, mittlere Stimmlage"],["Sophie","Klar und freundlich"],["Helene","Sehr tief, ruhig und warm"],["Clara","Hell und lebendig"]],
-  m: [["Paul","Ruhig und angenehm"],["Emil","Tief und warm"],["Anton","Tief und sonor"],["Felix","Klar und freundlich"],["Jonas","Hell und jugendlich"]]
+// six narrators with fixed names, from deep to bright. tone = small pitch shift, hz = measured pitch
+const NV_ALL = {
+  Elara:  {g: "f", sid: 4, tone: 1,    hz: 160}, Piper: {g: "f", sid: 0, tone: 1,    hz: 188}, Sophie: {g: "f", sid: 3, tone: 1.05, hz: 207},
+  Gideon: {g: "m", sid: 9, tone: 1,    hz: 82},  John:  {g: "m", sid: 8, tone: 0.97, hz: 118}, Tom:    {g: "m", sid: 5, tone: 1.06, hz: 140},
+  // only for characters in dialogue, never offered as narrators
+  Mara: {g: "f", sid: 1, tone: 1, hz: 203}, Klara: {g: "f", sid: 2, tone: 1, hz: 177}, Paul: {g: "m", sid: 7, tone: 1, hz: 96}, Anton: {g: "m", sid: 6, tone: 1, hz: 91}
 };
-const NV_SID = {Lena:0, Mara:1, Sophie:2, Clara:3, Helene:4, Jonas:5, Anton:6, Paul:7, Felix:8, Emil:9};
+const NV_VOICES = {
+  f: [["Elara","Dunkel, ruhig und warm"],["Piper","Mittel, natürlich und ausgeglichen"],["Sophie","Hell und lebendig"]],
+  m: [["Gideon","Dunkel und warm"],["John","Mittel, klar und natürlich"],["Tom","Hell und frisch"]]
+};
+const NV_KIND = {Elara: "dunkel", Piper: "mittel", Sophie: "hell", Gideon: "dunkel", John: "mittel", Tom: "hell"};
+// only used when the listener wants a voice by topic
 const NV_STYLE_VOICES = {
-  calm:{f:["Mara","Lena","Clara"],m:["Paul","Emil","Felix"]}, narr:{f:["Lena","Mara","Sophie"],m:["Paul","Felix","Emil"]},
-  fact:{f:["Lena","Sophie"],m:["Felix","Paul"]}, action:{f:["Clara","Sophie"],m:["Jonas","Felix"]},
-  tense:{f:["Lena","Mara"],m:["Anton","Emil"]}, horror:{f:["Mara","Lena"],m:["Anton","Emil"]},
-  drama:{f:["Mara","Lena"],m:["Emil","Paul"]}, romance:{f:["Mara","Lena"],m:["Paul","Emil"]},
-  epic:{f:["Lena","Clara"],m:["Anton","Emil"]}, rush:{f:["Clara","Sophie"],m:["Jonas","Felix"]},
-  happy:{f:["Clara","Sophie"],m:["Jonas","Felix"]}, sad:{f:["Mara","Lena"],m:["Emil","Paul"]},
-  kids:{f:["Clara","Mara"],m:["Jonas","Paul"]}
+  calm:{f:["Piper"],m:["John"]}, narr:{f:["Piper"],m:["John"]}, fact:{f:["Piper"],m:["John"]}, action:{f:["Sophie"],m:["Tom"]},
+  tense:{f:["Elara"],m:["Gideon"]}, horror:{f:["Elara"],m:["Gideon"]}, drama:{f:["Piper"],m:["Gideon"]}, romance:{f:["Piper"],m:["John"]},
+  epic:{f:["Elara"],m:["Gideon"]}, rush:{f:["Sophie"],m:["Tom"]}, happy:{f:["Sophie"],m:["Tom"]}, sad:{f:["Elara"],m:["John"]}, kids:{f:["Sophie"],m:["Tom"]}
 };
 const isNV = () => settings.engine === "natural";
 const aiVoices = () => settings.engine === "gemini" || isNV();
@@ -1777,12 +1876,12 @@ function voiceAt(i, role){
   if(key !== castKey){
     castKey = key; castMap = new Map(); const use = {f: 0, m: 0};
     // sorted from pleasant to characterful; the narrator's own voice is never a character
-    const pool = {f: VT().f.map(v => v[0]).filter(v => v !== mine), m: VT().m.map(v => v[0]).filter(v => v !== mine)};
+    const all = g => isNV() ? Object.keys(NV_ALL).filter(n => NV_ALL[n].g === g) : VT()[g].map(v => v[0]), pool = {f: all("f").filter(v => v !== mine), m: all("m").filter(v => v !== mine)};
     castMap.pool = pool;
     (an && an.people || []).forEach(p => { if(p.g === "f" || p.g === "m") castMap.set(p.name, pool[p.g][use[p.g]++ % pool[p.g].length]); });
   }
   const n = an && an.who && an.who[i];
-  return n && castMap.get(n) && VT()[g].some(v => v[0] === castMap.get(n)) ? castMap.get(n) : castMap.pool[g][castMap.pool[g].length - 1];
+  return n && castMap.get(n) && castMap.pool[g].includes(castMap.get(n)) ? castMap.get(n) : castMap.pool[g][castMap.pool[g].length - 1];
 }
 // groups sentences into passages with one voice and one mood, ending at paragraph ends where possible
 function geminiChunk(from, first){
@@ -1886,7 +1985,7 @@ function nvUi(){
     missing: "Das Stimmpaket (einmalig etwa " + (st.mb || 129) + " MB, am besten im WLAN) wird beim ersten Vorlesen geladen. Danach liest die App ganz ohne Internet.",
     downloading: "Stimmpaket wird geladen … " + st.progress + " %",
     unpacking: "Stimmpaket wird entpackt … " + st.progress + " %",
-    ready: "Bereit. 10 natürliche Stimmen, offline auf diesem Handy.",
+    ready: "Bereit. 6 natürliche Stimmen, offline auf diesem Handy.",
     error: "Laden hat nicht geklappt (" + (st.error || "") + "). Tippe auf „Stimmen laden“, um es nochmal zu versuchen."
   }[st.state] || "";
   $("nvInfo").textContent = txt;
@@ -1895,11 +1994,10 @@ function nvUi(){
 }
 function nvChunk(from, first){
   if(from >= segs.length) return null;
-  const max = first ? 200 : 600, min = first ? 60 : 250;
   const items = [], said = []; let len = 0, i = from;
   while(i < segs.length && !spoken(i)){ items.push(i); said.push(""); i++; }          // ornaments and rules between scenes: only a pause
   if(i >= segs.length) return null;
-  const d0 = getDir(i), voice = voiceAt(i, d0.role), mood = d0.mood, lead = i, head = segs[i].h;
+  const d0 = getDir(i), voice = voiceAt(i, d0.role), mood = d0.mood, lead = i, head = segs[i].h, tn = nvTone(mood, voice), max = Math.min(tn.max, first ? 200 : 600), min = Math.min(max, first ? 60 : 250);
   while(i < segs.length){
     const d = getDir(i), t = spoken(i);
     if(i > lead && (head || segs[i].h || !t || voiceAt(i, d.role) !== voice || (d.mood !== mood && segs[i].p !== segs[i-1].p))) break;
@@ -1907,14 +2005,14 @@ function nvChunk(from, first){
     items.push(i); said.push(t); len += t.length + 1; i++;
     if(len >= min && segs[i] && segs[i].p !== segs[i-1].p) break;
   }
-  const st = STYLES[mood] || STYLES.narr, next = segs[i], paraEnd = !next || next.p !== segs[i-1].p, scene = next && !spoken(i);
+  const next = segs[i], paraEnd = !next || next.p !== segs[i-1].p, scene = next && !spoken(i);
   // pauses as a person would make them: a breath after a sentence, longer between paragraphs, longest after headings and scenes
-  let pause = head ? 850 : scene ? 1100 : paraEnd ? 430 + (st.pause - 250) * 0.5 : /[.!?…]["“”»«]?\s*$/.test(segs[i-1].text) ? 240 : 110;
-  return {from, to: i - 1, items, lens: said.map(t => t.length + 1), text: said.join(" ").trim(), sid: NV_SID[voice] != null ? NV_SID[voice] : 0,
-    speed: clamp(settings.rate * castTempo() * (1 + (st.rate - 1) * 0.5) * (head ? 0.95 : 1), 0.6, 1.8), pause: Math.round(pause / clamp(settings.rate, 0.7, 1.5))};
+  let pause = head ? 850 : scene ? 1100 : paraEnd ? tn.pp : /[.!?…]["“”»«]?\s*$/.test(segs[i-1].text) ? tn.ps : 110;
+  return {from, to: i - 1, items, lens: said.map(t => t.length + 1), text: said.join(" ").trim(), sid: (NV_ALL[voice] || NV_ALL.Piper).sid,
+    speed: clamp(settings.rate * castTempo() * tn.rate * (head ? 0.95 : 1), 0.6, 1.9), tone: +tn.tone.toFixed(3), gain: +tn.gain.toFixed(3), tilt: +tn.tilt.toFixed(2), pause: Math.round(pause / clamp(settings.rate, 0.7, 1.5))};
 }
 let nvAll = false;
-const nvPack = (c, k) => ({id: nvToken + ":" + k, text: c.text, sid: c.sid, speed: c.speed, pause: c.pause, steps: 6, lang: LANG().slice(0,2)});
+const nvPack = (c, k) => ({id: nvToken + ":" + k, text: c.text, sid: c.sid, speed: c.speed, pause: c.pause, tone: c.tone, gain: c.gain, tilt: c.tilt, steps: 6, lang: LANG().slice(0,2)});
 function nvMore(n){   // the next passages; a whole book at once would be far too much
   const from = nvChunks.length;
   while(!nvAll && nvChunks.length < from + n){ const last = nvChunks[nvChunks.length - 1], c = nvChunk(last ? last.to + 1 : idx, !last); if(c) nvChunks.push(c); else nvAll = true; }
@@ -1941,7 +2039,7 @@ function nvPreview(name, btn){
   if(st.state !== "ready"){ if(st.state !== "downloading" && st.state !== "unpacking") LeselichtNative.nvDownload(); showStatus("Die natürlichen Stimmen werden einmalig geladen (etwa " + (st.mb || 129) + " MB). Danach kannst du sie anhören.", false, true); return; }
   pause();
   const lines = {de: "Hallo, ich bin " + name + ". Ich lese dir deine Bücher vor, ganz in Ruhe, so als säße ich direkt neben dir.", en: "Hi, I'm " + name + ". I'll read your books to you, calmly, as if I were sitting right next to you."};
-  LeselichtNative.nvPlay(JSON.stringify([{id: "p:0", text: lines[LANG().slice(0,2)] || lines.en, sid: NV_SID[name] || 0, speed: clamp(settings.rate, 0.6, 1.8), steps: 6, lang: LANG().slice(0,2)}]));
+  LeselichtNative.nvPlay(JSON.stringify([{id: "p:0", text: lines[LANG().slice(0,2)] || lines.en, sid: (NV_ALL[name] || NV_ALL.Piper).sid, tone: (NV_ALL[name] || NV_ALL.Piper).tone, speed: clamp(settings.rate, 0.6, 1.8), steps: 6, lang: LANG().slice(0,2)}]));
 }
 window.__leselichtNv = ev => {
   if(!ev) return;
@@ -2004,11 +2102,12 @@ async function newDoc(title, text, more){
   docs.unshift(d); cur = d; idx = 0; an = null; castKey = "";
   render(); renderLib(); window.scrollTo({top: 0});
   const ok = await putText(d); saveDocs(true); trimMemory();
+  if(ok && d.text) setTimeout(() => { if(cur === d) askHow(); }, 120);
   return ok ? d : null;
 }
 async function openDoc(d, quiet){
   pause(); if(analysing) analysing.abort(); flushDocs();
-  await loadText(d); cur = d; idx = d.pos || 0; an = null; castKey = ""; trimMemory(); saveDocs();
+  await loadText(d); cur = d; d.used = Date.now(); idx = d.pos || 0; an = null; castKey = ""; trimMemory(); saveDocs();
   render(); renderLib(); syncSettingsUI(); if(!quiet) mark("force");
 }
 
@@ -2260,11 +2359,43 @@ async function appendText(t){
 }
 
 // ---------- library ----------
+let libView = "";          // "" = all, "*" = favourites, otherwise a folder
+const folders = () => settings.folders = Array.isArray(settings.folders) ? settings.folders : [];
+const sheet = id => { closeSheets(); $(id).hidden = false; $("sheetBg").hidden = false; };
+function askName(title, start, done){
+  sheet("nameSheet"); $("nameTitle").textContent = title; $("nameIn").value = start; $("nameErr").textContent = ""; $("nameIn").focus();
+  $("nameForm").onsubmit = e => { e.preventDefault(); const n = $("nameIn").value.replace(/\s+/g, " ").trim(); if(!n){ $("nameErr").textContent = "Gib dem Ordner einen Namen."; return; } if(n !== start && folders().some(f => f.toLowerCase() === n.toLowerCase() && f !== start)){ $("nameErr").textContent = "Diesen Ordner gibt es schon."; return; } closeSheets(); done(n); };
+}
+// a folder can empty itself: counted from the last time a text was opened, never before the rule was switched on, never for favourites or the open text
+const DAY = 864e5, keeps = () => settings.keep = settings.keep || {};
+function goneAt(d){ const k = d.folder && keeps()[d.folder]; return k && k.days && !d.fav ? Math.max(d.used || d.updated || 0, k.since, d.filed || 0) + k.days * DAY : 0; }
+function sweep(){
+  if(!ready) return; const now = Date.now(), out = docs.filter(d => d !== cur && goneAt(d) && goneAt(d) <= now); if(!out.length) return;
+  docs = docs.filter(d => !out.includes(d)); out.forEach(d => Store.del(d.id).catch(() => {})); saveDocs(true); renderLib();
+  showStatus(out.length === 1 ? "„" + out[0].title + "“ wurde wie eingestellt gelöscht." : out.length + " Texte wurden wie eingestellt gelöscht.");
+}
+setInterval(sweep, 36e5);
+$("folderKeep").onchange = () => { const n = +$("folderKeep").value; if(n) keeps()[libView] = {days: n, since: Date.now()}; else delete keeps()[libView]; saveSettings(); renderLib(); };
+$("nameNo").onclick = () => closeSheets();
+function newFolder(d){ askName("Neuer Ordner", "", n => { folders().push(n); if(d){ d.folder = n; d.filed = Date.now(); } else libView = n; saveSettings(); saveDocs(true); renderLib(); }); }
+function pickFolder(d){
+  sheet("folderSheet"); $("folderFor").textContent = "„" + (d.title || "Ohne Titel") + "“";
+  chips($("folderPick"), [["", "Kein Ordner"]].concat(folders().map(f => ["f:" + f, "📁 " + f]), [["+", "+ Neuer Ordner"]]), d.folder ? "f:" + d.folder : "", k => { if(k === "+"){ newFolder(d); return; } if(k){ d.folder = k.slice(2); d.filed = Date.now(); } else delete d.folder; saveDocs(true); closeSheets(); renderLib(); });
+}
+$("folderRen").onclick = () => { const old = libView; askName("Ordner umbenennen", old, n => { settings.folders = folders().map(f => f === old ? n : f); docs.forEach(d => { if(d.folder === old) d.folder = n; }); if(n !== old && keeps()[old]){ keeps()[n] = keeps()[old]; delete keeps()[old]; } libView = n; saveSettings(); saveDocs(true); renderLib(); }); };
+$("folderDel").onclick = () => { const old = libView; settings.folders = folders().filter(f => f !== old); docs.forEach(d => { if(d.folder === old) delete d.folder; }); delete keeps()[old]; libView = ""; saveSettings(); saveDocs(true); renderLib(); showStatus("Ordner „" + old + "“ aufgelöst. Alle Texte darin sind noch da."); };
 function renderLib(){
   const ul = $("libList"); ul.textContent = "";
+  const own = libView && libView !== "*"; if(own && !folders().includes(libView)) libView = "";
+  const inView = d => !libView || (libView === "*" ? d.fav : d.folder === libView), count = f => docs.filter(f).length;
+  chips($("libFolders"), [["", "Alle " + docs.length], ["*", "★ Favoriten " + count(d => d.fav)]].concat(folders().map(f => ["f:" + f, "📁 " + f + " " + count(d => d.folder === f)]), [["+", "+ Ordner"]]), libView && libView !== "*" ? "f:" + libView : libView, k => { if(k === "+"){ newFolder(); return; } libView = k.startsWith("f:") ? k.slice(2) : k; renderLib(); });
+  $("folderTools").hidden = !libView || libView === "*";
+  if(!$("folderTools").hidden){ const k = keeps()[libView]; $("folderKeep").value = k ? k.days : 0; $("keepHint").textContent = k ? "Texte in diesem Ordner werden gelöscht, wenn du sie so lange nicht geöffnet hast. Favoriten bleiben immer." : ""; }
   const q = ($("libSearch").value || "").trim().toLowerCase();
   $("libCount").textContent = docs.length;
-  docs.slice().sort((a,b) => b.updated - a.updated).filter(d => !q || ((d.title || "") + " " + (d.prev || "") + " " + (d.book ? d.book.label : "")).toLowerCase().includes(q)).forEach(d => {
+  const shown = docs.slice().sort((a,b) => b.updated - a.updated).filter(d => inView(d) && (!q || ((d.title || "") + " " + (d.prev || "") + " " + (d.book ? d.book.label : "")).toLowerCase().includes(q)));
+  if(!shown.length) ul.append(Object.assign(document.createElement("p"), {className: "hint", textContent: q ? "Nichts gefunden." : libView === "*" ? "Noch keine Favoriten. Tippe bei einem Text auf den Stern." : "Dieser Ordner ist leer. Tippe in „Alle“ bei einem Text auf das Ordnersymbol."}));
+  shown.forEach(d => {
     const li = document.createElement("li"); if(d.id === cur.id) li.className = "cur";
     // a tiny page preview drawn from the text itself
     const th = document.createElement("div"); th.className = "thumb"; th.setAttribute("aria-hidden", "true");
@@ -2291,7 +2422,14 @@ function renderLib(){
       if(del.dataset.confirm){ const was = cur === d; if(was) pause(); docs = docs.filter(x => x !== d); Store.del(d.id).catch(() => {}); if(!docs.length){ const x = Object.assign({}, SAMPLE, {updated: Date.now(), sv: 2}); docs = [x]; putText(x); } if(was) openDoc(docs[0], true); else { saveDocs(true); renderLib(); } }
       else { del.dataset.confirm = "1"; del.style.color = "#c0563a"; del.title = "Nochmal tippen zum Löschen"; setTimeout(() => { delete del.dataset.confirm; del.style.color = ""; }, 3000); }
     };
-    li.append(th, t, del); ul.append(li);
+    const star = document.createElement("button"); star.type = "button"; star.className = "iconbtn star"; star.textContent = d.fav ? "★" : "☆"; star.setAttribute("aria-pressed", !!d.fav); star.setAttribute("aria-label", "Favorit: " + d.title);
+    star.onclick = () => { if(d.fav) delete d.fav; else d.fav = true; saveDocs(true); renderLib(); };
+    const fo = document.createElement("button"); fo.type = "button"; fo.className = "iconbtn"; fo.setAttribute("aria-label", "In Ordner legen: " + d.title);
+    fo.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6h6l2 2h10v11H3z"/></svg>'; fo.onclick = () => pickFolder(d);
+    if(d.folder && !own) s.append(" · 📁 " + d.folder);
+    const ga = goneAt(d); if(ga){ const n = Math.max(0, Math.ceil((ga - Date.now()) / DAY)); s.append(" · ", Object.assign(document.createElement("span"), {className: n <= 3 ? "gone" : "", textContent: n <= 1 ? "wird bald gelöscht" : "wird in " + n + " Tagen gelöscht"})); }
+    const acts = document.createElement("div"); acts.className = "acts"; acts.append(star, fo, del);
+    li.append(th, t, acts); ul.append(li);
   });
 }
 
@@ -2349,7 +2487,7 @@ function syncSettingsUI(){
   $("engineHint").textContent = isNV()
     ? "Natürliche Stimmen: Eine neuronale Stimme liest direkt auf deinem Handy vor, ruhig und im Fluss, ohne Internet und ohne Schlüssel. Beim ersten Mal wird das Stimmpaket einmalig geladen."
     : settings.engine === "gemini"
-    ? "Natürliche KI-Vorleser: Eine KI-Stimme liest ganze Absätze im Fluss, wie ein Mensch, der neben dir sitzt. Unten tippst du auf Sprecherin oder Sprecher, über dem Text wählst du den Stil (Angenehm, Sachlich, Action, Thriller, Drama, Hektisch …). Braucht Internet."
+    ? "Natürliche KI-Vorleser: Eine KI-Stimme liest ganze Absätze im Fluss, wie ein Mensch, der neben dir sitzt. Unten tippst du auf Sprecherin oder Sprecher, über dem Text wählst du den Stil (Angenehm, Sachlich, Action, Spannung, Drama, Hektisch …). Braucht Internet."
     : window.LeselichtNative
     ? "In der Android-App liest die Sprachausgabe deines Handys vor. Am natürlichsten klingen Stimmen mit „Premium“ im Namen. Über „Handy-Stimmen verwalten“ kannst du weitere hochwertige Stimmen laden."
     : tts
@@ -2365,8 +2503,8 @@ $("btnCam").onclick = () => { addTo = null; $("camIn").value = ""; $("camIn").cl
 $("btnPage").onclick = () => { addTo = cur; $("camIn").value = ""; $("camIn").click(); };
 $("camIn").onchange = e => { const f = e.target.files; if(f && f.length) working(() => ocrImages(Array.from(f), "Foto vom " + new Date().toLocaleDateString("de-DE", {day:"numeric", month:"long"}), addTo)); };
 $("fileIn").onchange = e => readFiles(e.target.files);
-$("btnPaste").onclick = () => { newDoc("Neuer Text", ""); setEdit(true); };
-$("btnNew").onclick = () => { $("libPanel").hidden = true; newDoc("Neuer Text", ""); setEdit(true); };
+$("btnPaste").onclick = () => { newDoc("Neuer Text", "", {fresh: true}); setEdit(true); };
+$("btnNew").onclick = () => { $("libPanel").hidden = true; newDoc("Neuer Text", "", Object.assign({fresh: true}, libView && libView !== "*" ? {folder: libView, filed: Date.now()} : {})); setEdit(true); };
 $("btnLib").onclick = () => { renderLib(); $("libPanel").hidden = !$("libPanel").hidden; $("setPanel").hidden = true; };
 $("btnSettings").onclick = () => { $("setPanel").hidden = !$("setPanel").hidden; $("libPanel").hidden = true; if(!$("setPanel").hidden) fillVoiceSelect(); };
 
@@ -2387,7 +2525,7 @@ function setEdit(on){
   else {
     const t = $("editor").value;
     if(t !== cur.text){ if(analysing) analysing.abort(); cur.text = t; delete cur.chapters; delete cur.lang; delete cur.lost; an = null; cur.updated = Date.now(); idx = 0; if(!cur.title || cur.title === "Neuer Text") cur.title = t.trim().split(/\s+/).slice(0,6).join(" ") || "Neuer Text"; putText(cur).then(() => { saveDocs(true); renderLib(); }); }
-    render();
+    const fresh = cur.fresh && t.trim(); delete cur.fresh; render(); if(fresh && !setEdit.quiet) setTimeout(askHow, 120);
   }
   $("editor").hidden = !on; $("reader").hidden = on;
   $("btnEdit").querySelector("span").textContent = on ? "Fertig" : "Bearbeiten";
@@ -2397,7 +2535,7 @@ $("btnEdit").onclick = () => setEdit(!editing);
 $("docTitle").onchange = () => { cur.title = $("docTitle").value.trim() || "Ohne Titel"; cur.updated = Date.now(); saveDocs(); };
 
 $("reader").addEventListener("click", e => { const s = e.target.closest(".s"); if(s) play(+s.dataset.i); });
-$("bPlay").onclick = () => { if(editing) setEdit(false); if(playing) pause(); else play(); if(settings.ambient !== "off" && !amb) ambientStart(); };
+$("bPlay").onclick = () => { if(editing){ setEdit.quiet = true; setEdit(false); setEdit.quiet = false; } if(playing) pause(); else play(); if(settings.ambient !== "off" && !amb) ambientStart(); };
 $("bPrev").onclick = () => jump(-1);
 $("bNext").onclick = () => jump(1);
 const RATES = [0.8, 0.9, 1, 1.1, 1.25, 1.4];
@@ -2409,8 +2547,6 @@ function syncRate(){ $("rateIn").value = settings.rate; updateVoiceLine(); rende
 $("rateIn").oninput = () => { settings.rate = +$("rateIn").value; saveSettings(); updateVoiceLine(); };
 $("rateIn").onchange = syncRate;
 const VOICE_TITLES = {
-  Lena:"Natürliche Erzählerin", Helene:"Ruhige Abendstimme", Mara:"Sanfte Vorleserin", Sophie:"Klare Sprecherin", Clara:"Lebendige Stimme",
-  Paul:"Ruhiger Erzähler", Emil:"Warme, tiefe Stimme", Anton:"Sonorer Erzähler", Felix:"Klarer Sprecher", Jonas:"Junge, frische Stimme",
   Sulafat:"Warme Erzählerin", Achernar:"Sanfte Nachtstimme", Vindemiatrix:"Gütige Vorleserin", Gacrux:"Erfahrene Erzählerin", Despina:"Geschmeidige Romanstimme", Aoede:"Leichte, lockere Stimme", Kore:"Klare Krimi-Sprecherin", Erinome:"Deutliche Sachbuchstimme", Callirrhoe:"Entspannte Plauderin", Leda:"Junge, frische Stimme", Zephyr:"Strahlende Action-Stimme", Autonoe:"Helle, freundliche Stimme", Laomedeia:"Fröhliche Märchenstimme", Pulcherrima:"Direkte Moderatorin",
   Algieba:"Warmer Erzähler", Charon:"Ruhiger Krimi-Erzähler", Schedar:"Ausgeglichene Abendstimme", Iapetus:"Klarer Sprecher", Sadaltager:"Kundiger Dozent", Rasalgethi:"Sachlicher Moderator", Achird:"Freundlicher Begleiter", Umbriel:"Entspannter Erzähler", Enceladus:"Flüsternde Gruselstimme", Algenib:"Raue, kernige Stimme", Orus:"Feste Thriller-Stimme", Alnilam:"Kraftvolle Heldenstimme", Puck:"Munterer Geschichtenerzähler", Fenrir:"Aufgeregte Action-Stimme", Sadachbia:"Lebendige Stimme", Zubenelgenubi:"Lässiger Kumpel"
 };
@@ -2431,6 +2567,23 @@ function voiceAvatar(name, g){
 let vFilter = "all";
 function renderVoiceSheet(){
   const g = G(), list = $("vList"); list.textContent = "";
+  document.querySelector("#voiceSheet .vsearch").hidden = $("vCols").hidden = isNV();
+  $("vHint").textContent = isNV() ? "Mit ▶ hörst du eine Stimme kurz an. Deine Wahl gilt für alle Texte, bis du sie änderst." : "Mit ▶ hörst du eine Stimme kurz an.";
+  if(isNV()){
+    [["f", "Sprecherinnen"], ["m", "Sprecher"]].forEach(([x, title]) => {
+      list.append(Object.assign(document.createElement("h3"), {textContent: title}));
+      NV_VOICES[x].forEach(([name, desc]) => {
+        const on = narratorVoice() === name, c = document.createElement("div"); c.className = "vcard"; c.setAttribute("aria-current", on);
+        const av = document.createElement("div"); av.className = "vav"; av.innerHTML = voiceAvatar(name, x);
+        const t = document.createElement("div"); t.className = "t"; t.append(Object.assign(document.createElement("b"), {textContent: name}), Object.assign(document.createElement("small"), {textContent: desc}));
+        const act = document.createElement("div"); act.className = "vact";
+        const pv = document.createElement("button"); pv.type = "button"; pv.className = "pv"; pv.textContent = "▶"; pv.setAttribute("aria-label", name + " anhören"); pv.onclick = () => nvPreview(name, pv);
+        const use = document.createElement("button"); use.type = "button"; use.className = "use"; use.textContent = on ? "✓ Aktiv" : "Wählen"; use.onclick = () => { setNarrator(name); renderVoiceSheet(); };
+        act.append(pv, use); c.append(av, t, act); list.append(c);
+      });
+    });
+    return;
+  }
   $("sgF").setAttribute("aria-pressed", g === "f"); $("sgM").setAttribute("aria-pressed", g === "m");
   const favs = settings.favVoices || [];
   // collections: favourites and one per genre
@@ -2481,16 +2634,45 @@ function choose(name){
   else { delete cur.pick; settings.autoCast = true; $("autoCast").checked = true; }
   castKey = ""; saveDocs();
 }
+// one tap chooses the narrator for every text
+function setNarrator(name){
+  const g = NV_ALL[name].g; settings.gender = g; settings[vKey(g)] = name; settings.autoCast = false; $("autoCast").checked = false; castKey = "";
+  saveSettings(); fillVoiceSelect(); showDirection(); if(playing) play(idx);
+}
 function pickVoice(name){
   choose(name);
   saveSettings(); fillVoiceSelect(); renderVoiceSheet(); showDirection();
   if(playing) play(idx);
 }
+function chips(box, list, now, pick){ box.textContent = ""; list.forEach(([k, l, sw]) => { const b = document.createElement("button"); b.type = "button"; b.className = "mood"; b.dataset.k = k; b.setAttribute("aria-pressed", k === now); if(sw) { const i = document.createElement("span"); i.className = "sw"; i.style.background = sw; b.append(i); } b.append(l); b.onclick = () => pick(k); box.append(b); }); }
+// who reads, in which voice colour and mood: asked for every new text, and always reachable from the card above the text
+const MOOD_BTNS = Array.from(document.querySelectorAll("#moods .mood")).map(b => [b.dataset.style, b.textContent]);
+function setStyle(k){ if(k === "auto") delete cur.style; else cur.style = k; saveDocs(); fillVoiceSelect(); document.querySelectorAll(".s").forEach(el => { el.dataset.m = getDir(+el.dataset.i).mood; }); showDirection(); if(playing) play(idx); }
+function renderHow(){
+  const b = bookNow(); $("howInfo").textContent = (b ? "Erkannt: " + b.label + ". " : "") + "Deine Sprecherin oder dein Sprecher gilt für alle Texte, die Stimmung nur für diesen.";
+  ["f", "m"].forEach(g => {
+    const box = $(g === "f" ? "howG" : "howF");
+    if(isNV()) chips(box, NV_VOICES[g].map(([n]) => [n, n + " · " + NV_KIND[n]]), narratorVoice(), k => { setNarrator(k); renderHow(); });
+    else chips(box, [[g, g === "f" ? "Sprecherin" : "Sprecher"]], G(), k => { setGender(k); renderHow(); });
+  });
+  chips($("howS"), MOOD_BTNS, STYLE(), k => { setStyle(k); renderHow(); });
+}
+function openHow(){ if(!segs.length) return; understand(); closeSheets(); renderHow(); $("howSheet").hidden = false; $("sheetBg").hidden = false; $("howSheet").scrollTop = 0; }
+// asked once, so the listener can choose a narrator; afterwards only if wanted for every text
+function askHow(){ if((settings.ask || !settings.asked) && segs.length && !editing){ settings.asked = true; saveSettings(); openHow(); } }
+function closeSheets(){ if(isNV() && !playing){ try{ LeselichtNative.nvStop(); }catch(e){} } document.querySelectorAll(".sheet").forEach(x => { x.hidden = true; }); $("sheetBg").hidden = true; }
+document.querySelectorAll("[data-close]").forEach(b => { b.onclick = closeSheets; });
+$("howGo").onclick = () => { closeSheets(); play(idx); };
+$("howTry").onclick = () => {
+  if(!isNV() || nvStatus().state !== "ready"){ if(isNV()) LeselichtNative.nvDownload(); pause(); play(idx); if(isNV()) showStatus("Die natürlichen Stimmen werden noch geladen. Bis dahin hörst du die Gerätestimme, dort sind die Unterschiede kleiner.", false, true); return; }
+  pause(); const c = nvChunk(idx, true); if(!c) return; const two = nvChunk(c.to + 1, true), list = [c].concat(two && c.text.length < 120 ? [two] : []);
+  LeselichtNative.nvPlay(JSON.stringify(list.map((x, k) => Object.assign(nvPack(x, k), {id: "p:" + k}))));
+};
 function openVoiceSheet(){
   if(!aiVoices()){ $("setPanel").hidden = false; $("libPanel").hidden = true; fillVoiceSelect(); $("setPanel").scrollIntoView({behavior: "smooth"}); return; }
   renderVoiceSheet(); $("voiceSheet").hidden = false; $("sheetBg").hidden = false;
 }
-function closeVoiceSheet(){ $("voiceSheet").hidden = true; $("sheetBg").hidden = true; }
+function closeVoiceSheet(){ closeSheets(); }
 $("bVoices").onclick = openVoiceSheet;
 $("vSearch").oninput = () => renderVoiceSheet();
 $("libSearch").oninput = () => renderLib();
@@ -2503,15 +2685,20 @@ $("libSearch").oninput = () => renderLib();
   el.addEventListener("pointerup", e => { if(!drag) return; drag = false; seekTo(at(e)); });
   el.addEventListener("keydown", e => { if(e.key === "ArrowRight"){ e.preventDefault(); jump(1); } if(e.key === "ArrowLeft"){ e.preventDefault(); jump(-1); } });
 })();
-function applyTheme(){ if(settings.theme) document.documentElement.dataset.theme = settings.theme; else delete document.documentElement.dataset.theme; }
-$("bTheme").onclick = () => {
-  const dark = settings.theme ? settings.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  settings.theme = dark ? "light" : "dark"; saveSettings(); applyTheme();
-};
+const THEMES = [["", "Wie das Handy", "linear-gradient(90deg,#f7faf9 50%,#101719 50%)"], ["light", "Hell", "#f7faf9"], ["grau", "Grau", "#d9dadb"], ["dunkelgrau", "Dunkelgrau", "#303337"], ["schwarz", "Schwarz", "#000000"], ["dark", "Nachtgrün", "#172225"]];
+const sysDark = matchMedia("(prefers-color-scheme: dark)");
+const themeNow = () => settings.theme || (sysDark.matches ? "dark" : "light"), isDark = t => t === "dark" || t === "schwarz" || t === "dunkelgrau";
+function applyTheme(){
+  const t = themeNow(); document.documentElement.dataset.theme = t;
+  try{ if(window.LeselichtNative && LeselichtNative.bars) LeselichtNative.bars(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), !isDark(t)); }catch(e){}
+  ["themes", "themes2"].forEach(id => chips($(id), THEMES, settings.theme || "", k => { settings.theme = k; saveSettings(); applyTheme(); }));
+}
+try{ sysDark.addEventListener("change", applyTheme); }catch(e){}
+$("bTheme").onclick = () => { applyTheme(); sheet("themeSheet"); };
 function applyMini(){ document.body.classList.toggle("mini", !!settings.mini); $("bHide").textContent = settings.mini ? "⌃" : "⌄"; $("bHide").setAttribute("aria-label", settings.mini ? "Player vergrößern" : "Player verkleinern"); }
 $("bHide").onclick = () => { settings.mini = !settings.mini; saveSettings(); applyMini(); };
 applyTheme(); applyMini();
-$("sheetClose").onclick = closeVoiceSheet; $("chapClose").onclick = closeChapters; $("sheetBg").onclick = () => { closeVoiceSheet(); closeChapters(); };
+$("sheetClose").onclick = closeVoiceSheet; $("chapClose").onclick = closeChapters; $("sheetBg").onclick = closeSheets;
 $("sgF").onclick = () => { setGender("f"); renderVoiceSheet(); };
 $("sgM").onclick = () => { setGender("m"); renderVoiceSheet(); };
 function setGender(g){ settings.gender = g; cur.g = g; cur.castDone = true; const dd = validDir(); if(dd){ dd.castDone = true; saveDocs(); } saveSettings(); fillVoiceSelect(); showDirection(); if(playing) play(idx); }
@@ -2565,12 +2752,15 @@ $("geminiKey").onchange = () => {
 $("btnPreview").onclick = () => geminiPreview();
 $("btnNvPreview").onclick = () => nvPreview(narratorVoice(), $("btnNvPreview"));
 $("btnNvLoad").onclick = () => { const st = nvStatus(); if(st.state === "ready"){ if($("btnNvLoad").dataset.confirm){ LeselichtNative.nvDelete(); delete $("btnNvLoad").dataset.confirm; } else { $("btnNvLoad").dataset.confirm = "1"; $("btnNvLoad").textContent = "Nochmal tippen zum Löschen"; setTimeout(() => { delete $("btnNvLoad").dataset.confirm; nvUi(); }, 3000); } } else LeselichtNative.nvDownload(); };
-$("autoCast").checked = settings.autoCast !== false;
-$("figures").checked = settings.figures !== false;
+$("autoCast").checked = !!settings.autoCast;
+$("askVoice").checked = !!settings.ask;
+$("askVoice").onchange = () => { settings.ask = $("askVoice").checked; saveSettings(); };
+$("btnAgb").onclick = () => { closeSheets(); $("agbSheet").hidden = false; $("agbSheet").scrollTop = 0; $("sheetBg").hidden = false; };
+$("figures").checked = !!settings.figures;
 $("figures").onchange = () => { settings.figures = $("figures").checked; saveSettings(); showDirection(); if(playing) play(idx); };
 $("dict").value = settings.dict || "";
 $("dict").onchange = () => { settings.dict = $("dict").value; saveSettings(); if(playing) play(idx); };
-$("autoCast").onchange = () => { settings.autoCast = $("autoCast").checked; castKey = ""; saveSettings(); if(settings.autoCast) applyCast(true); fillVoiceSelect(); showDirection(); };
+$("autoCast").onchange = () => { settings.autoCast = $("autoCast").checked; castKey = ""; understand(); saveSettings(); if(settings.autoCast) applyCast(true); fillVoiceSelect(); showDirection(); };
 
 // ---------- Android app ----------
 if(window.LeselichtNative){
@@ -2586,12 +2776,17 @@ if(NV && !settings.nvMigrated){ settings.nvMigrated = true; if(settings.engine =
 if(!NV && settings.engine === "natural"){ settings.engine = "device"; }
 // 1.2 kept everything in localStorage. Move each text into its own file, check it, and only then shrink the old list.
 async function start(){
+  if(!settings.v14){   // 1.4: one narrator out of six, chosen once
+    settings.v14 = true; settings.autoCast = false; settings.figures = false; const old = {Lena: "Piper", Mara: "Piper", Sophie: "Piper", Clara: "Sophie", Helene: "Elara", Paul: "John", Felix: "John", Jonas: "Tom", Emil: "Gideon", Anton: "Gideon"};
+    settings.nvF = old[settings.nvF] || "Piper"; settings.nvM = old[settings.nvM] || "John"; docs.forEach(d => { delete d.pick; delete d.g; delete d.castDone; }); delete settings.farbe;
+    $("autoCast").checked = false; $("figures").checked = false;
+  }
   if(!settings.v13){ settings.v13 = true; if(settings.lang === "de-DE") settings.lang = "auto"; settings.style = "auto"; }
   for(const d of docs){ if(typeof d.text === "string"){ await putText(d); delete d.dir; } }
   docs = docs.filter(d => d && d.id);
   ready = true; flushDocs(); saveSettings();
   await loadText(cur); idx = cur.pos || 0; trimMemory();
-  render(); syncSettingsUI(); renderLib(); saveDocs();
+  cur.used = Date.now(); render(); syncSettingsUI(); renderLib(); saveDocs(); sweep();
 }
 syncSettingsUI(); start();
 
