@@ -1,6 +1,6 @@
 # Prüft nur, ob sich die App bauen lässt. Diese Test-APK ist mit einem zufälligen Schlüssel signiert
 # und lässt sich nicht über eine installierte LeseLight-Version installieren.
-# Die richtig signierte APK liegt unter „Releases“.
+# Die richtig signierte APK liegt im Ordner „download“.
 name: APK bauen
 
 on:
