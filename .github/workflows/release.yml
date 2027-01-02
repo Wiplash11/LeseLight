@@ -1,0 +1,54 @@
+# Veröffentlicht die fertig signierte APK aus dem Ordner „download“ als Release.
+# Startet nur auf dem Hauptzweig, wenn sich dort eine APK (oder dieser Ablauf) ändert.
+# Zum Abschalten diese Datei löschen.
+#
+# Neue Version: download/LeseLight-X.Y.Z.apk ablegen, dazu den Text als download/LeseLight-X.Y.Z.md.
+# Gibt es das Release vX.Y.Z schon, wird nur die APK ergänzt und der Text bleibt.
+name: Release veröffentlichen
+
+on:
+  push:
+    branches: [ 'Wiplash11/leselicht' ]
+    paths:
+      - 'download/*.apk'
+      - '.github/workflows/release.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      # Fingerabdruck des LeseLight-Schlüssels (öffentlich). Anders signierte APKs ließen sich nicht über die App installieren.
+      ZERTIFIKAT: 2cc09d1fa3d2eedf8f6e192f91d471d1cf3b1234af4d0d33388a7627bfc007c3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Neueste APK prüfen
+        run: |
+          set -euo pipefail
+          apk=$(ls download/LeseLight-*.apk | sort -V | tail -1)
+          version=$(basename "$apk" .apk); version=${version#LeseLight-}
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "Unerwarteter Name: $apk"; exit 1; }
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$apk" | grep -q "SHA-256 digest: $ZERTIFIKAT" || { echo "Falsche Signatur"; exit 1; }
+          innen=$("$tools/aapt2" dump badging "$apk" | sed -n "1s/.*versionName='\([^']*\)'.*/\1/p")
+          [ "$innen" = "$version" ] || { echo "Die APK enthält Version $innen"; exit 1; }
+          echo "APK=$apk" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Release veröffentlichen
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            text="download/LeseLight-$VERSION.md"
+            [ -f "$text" ] || echo "LeseLight $VERSION" > "$text"
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "LeseLight $VERSION" --notes-file "$text"
+          fi
+          gh release upload "$tag" "$APK" --clobber
+          gh release edit "$tag" --draft=false --latest
