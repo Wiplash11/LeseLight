@@ -28,6 +28,8 @@ Freiwillig, mit eigenem Schlüssel: Gemini-Stimmen und KI-Regie über Claude ode
 
 **Fertige APK:** Die aktuelle Version liegt im Ordner [`download`](download). Sie lässt sich ab Version 1.1 über die installierte App installieren.
 
+**Release:** `.github/workflows/release.yml` veröffentlicht die neueste APK aus `download` als Release, sobald sie auf dem Hauptzweig liegt. Den Text dazu nimmt der Ablauf aus der gleichnamigen `.md`-Datei.
+
 **Über GitHub:** Der Workflow `.github/workflows/apk.yml` baut bei jedem Push eine Test-APK. Sie hat einen anderen Signaturschlüssel und lässt sich deshalb nicht über eine installierte Version installieren.
 
 **Mit Android Studio:** Ordner öffnen, warten bis Gradle fertig ist, dann *Build › Build APK(s)*.
