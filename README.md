@@ -2,6 +2,8 @@
 
 **Lesen war gestern. Heute hörst du.**
 
+**[LeseLight 1.4.1 herunterladen (APK, 39 MB)](https://github.com/Wiplash11/LeseLight/raw/Wiplash11/leselicht/download/LeseLight-1.4.1.apk)**
+
 Diese Android-App packt die Web-App `web/leselicht.html` in eine eigene App und fügt Handy-Funktionen hinzu.
 
 ## Was die App kann (1.4.1)
@@ -24,7 +26,7 @@ Freiwillig, mit eigenem Schlüssel: Gemini-Stimmen und KI-Regie über Claude ode
 
 ## APK bauen
 
-**Fertige APK:** Die aktuelle Version liegt unter „Releases“. Sie lässt sich ab Version 1.1 über die installierte App installieren.
+**Fertige APK:** Die aktuelle Version liegt im Ordner [`download`](download). Sie lässt sich ab Version 1.1 über die installierte App installieren.
 
 **Über GitHub:** Der Workflow `.github/workflows/apk.yml` baut bei jedem Push eine Test-APK. Sie hat einen anderen Signaturschlüssel und lässt sich deshalb nicht über eine installierte Version installieren.
 
